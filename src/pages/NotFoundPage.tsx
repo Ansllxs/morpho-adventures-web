@@ -1,31 +1,22 @@
-import { PagePlaceholder } from '@/components/ui/PagePlaceholder'
+import { Container } from '@/components/ui/Container'
 import type { AppLanguage } from '@/types/language'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 type NotFoundPageProps = {
   language?: AppLanguage
 }
 
-const copy = {
-  en: {
-    eyebrow: 'Morpho Adventures',
-    title: 'Page not found',
-    description: 'This address is not part of the site.',
-  },
-  es: {
-    eyebrow: 'Administración',
-    title: 'Página no encontrada',
-    description: 'Esta dirección no forma parte del panel.',
-  },
-} as const
-
 export function NotFoundPage({ language = 'en' }: NotFoundPageProps) {
-  const content = copy[language]
+  const copy =
+    language === 'es'
+      ? { title: 'Página no encontrada', description: 'Esta dirección no forma parte del panel.' }
+      : { title: 'Page not found', description: 'This address is not part of the site.' }
+  useDocumentTitle(copy.title)
 
   return (
-    <PagePlaceholder
-      eyebrow={content.eyebrow}
-      title={content.title}
-      description={content.description}
-    />
+    <Container className="py-16 md:py-24">
+      <h1 className="text-5xl">{copy.title}</h1>
+      <p className="mt-4 max-w-xl">{copy.description}</p>
+    </Container>
   )
 }

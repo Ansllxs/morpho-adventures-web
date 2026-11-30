@@ -1,34 +1,71 @@
-import { Outlet } from 'react-router'
-import { brand } from '@/constants/brand'
+import { useState } from 'react'
+import { Link, NavLink, Outlet } from 'react-router'
 import { adminNavigation } from '@/constants/navigation'
-import { adminRoutes } from '@/constants/routes'
-import { PageTransition } from '@/components/layout/PageTransition'
-import { SiteHeader } from '@/components/layout/SiteHeader'
-import { SkipLink } from '@/components/layout/SkipLink'
-import { Container } from '@/components/ui/Container'
+import { adminRoutes, publicRoutes } from '@/constants/routes'
 import { useDocumentLanguage } from '@/hooks/useDocumentLanguage'
+import { cn } from '@/utils/cn'
 
 export function AdminLayout() {
   useDocumentLanguage('es')
+  const [open, setOpen] = useState(false)
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <SkipLink label="Saltar al contenido" />
-      <SiteHeader
-        items={adminNavigation}
-        navigationLabel="Principal"
-        openLabel="Abrir menú"
-        closeLabel="Cerrar menú"
-        brandTo={adminRoutes.dashboard}
-      />
-      <main id="main-content" tabIndex={-1} className="flex-1">
-        <PageTransition>
+    <div className="min-h-screen bg-ivory lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
+      <aside className="bg-forest text-ivory lg:min-h-screen">
+        <div className="flex items-center justify-between px-5 py-6">
+          <div>
+            <p className="font-heading text-2xl leading-none">Morpho Adventures</p>
+            <p className="mt-2 text-xs tracking-wide text-gold">Administración</p>
+          </div>
+          <button
+            type="button"
+            className="border border-ivory/30 px-3 py-2 text-sm lg:hidden"
+            aria-expanded={open}
+            aria-controls="admin-navigation"
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? 'Cerrar' : 'Menú'}
+          </button>
+        </div>
+        <nav
+          id="admin-navigation"
+          aria-label="Administración"
+          className={cn('px-3 pb-8', open ? 'block' : 'hidden lg:block')}
+        >
+          <ul className="flex flex-col gap-1">
+            {adminNavigation.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={'end' in item ? item.end : false}
+                  onClick={() => setOpen(false)}
+                  className={({ isActive }) =>
+                    cn(
+                      'block px-3 py-3 text-sm no-underline',
+                      isActive ? 'bg-white/10 text-ivory' : 'text-ivory/85',
+                    )
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-10 flex flex-col gap-3 px-3 text-sm">
+            <Link to={publicRoutes.home} className="text-ivory/80 no-underline">
+              Ver sitio público
+            </Link>
+            <Link to={adminRoutes.login} className="text-ivory/80 no-underline">
+              Cerrar sesión
+            </Link>
+          </div>
+        </nav>
+      </aside>
+      <div className="min-w-0 px-5 py-8 md:px-8 lg:px-10">
+        <main id="main-content" tabIndex={-1}>
           <Outlet />
-        </PageTransition>
-      </main>
-      <footer className="border-t border-forest/15">
-        <Container className="py-6 text-sm">Panel de administración · {brand.name}</Container>
-      </footer>
+        </main>
+      </div>
     </div>
   )
 }

@@ -1,0 +1,31 @@
+{
+  "source": {
+    "fileKey": "o2ZiWZQlYFkD8scAnuyhd2",
+    "fileName": "Morpho Adventures · Diseño web",
+    "url": "https://www.figma.com/design/o2ZiWZQlYFkD8scAnuyhd2/Morpho-Adventures-%C2%B7-Dise%C3%B1o-web?node-id=0-1",
+    "requestedNodeId": "0:1"
+  },
+  "extraction": {
+    "status": "blocked",
+    "reason": "Figma MCP Starter plan tool-call limit was reached on get_metadata, before any style data was returned.",
+    "calls": [
+      {
+        "tool": "create_session",
+        "result": "success",
+        "designData": false
+      },
+      {
+        "tool": "get_metadata",
+        "nodeId": null,
+        "result": "rate_limited",
+        "designData": false
+      }
+    ]
+  },
+  "colors": [],
+  "typography": [],
+  "spacing": [],
+  "radii": [],
+  "shadows": [],
+  "effects": []
+}

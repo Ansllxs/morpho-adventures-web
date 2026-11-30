@@ -2,16 +2,16 @@ import { adminRoutes, publicRoutes } from '@/constants/routes'
 import type { NavigationItem } from '@/types/navigation'
 
 export const publicNavigation = [
+  { label: 'Home', to: publicRoutes.home, end: true },
   { label: 'Tours', to: publicRoutes.tours },
-  { label: 'Travel planning', to: publicRoutes.travelPlanning },
-  { label: 'About', to: publicRoutes.about },
-  { label: 'Contact', to: publicRoutes.contact },
+  { label: 'Travel Planning', to: publicRoutes.travelPlanning, end: true },
+  { label: 'About Us', to: publicRoutes.about, end: true },
+  { label: 'Contact', to: publicRoutes.contact, end: true },
 ] as const satisfies readonly NavigationItem[]
 
 export const adminNavigation = [
-  { label: 'Panel', to: adminRoutes.dashboard, end: true },
+  { label: 'Resumen', to: adminRoutes.dashboard, end: true },
   { label: 'Tours', to: adminRoutes.tours },
-  { label: 'Categorías', to: adminRoutes.categories, end: true },
+  { label: 'Categorías', to: adminRoutes.categories },
   { label: 'Configuración', to: adminRoutes.settings, end: true },
-  { label: 'Ver sitio', to: publicRoutes.home, end: true },
 ] as const satisfies readonly NavigationItem[]
