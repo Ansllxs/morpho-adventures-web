@@ -1,0 +1,56 @@
+import { Link } from 'react-router'
+import { publicRoutes } from '@/constants/routes'
+import { categoryById, formatMoney, type Tour } from '@/features/tours/catalog'
+import { photosFor } from '@/features/tours/photos'
+
+type TourCardProps = {
+  tour: Tour
+}
+
+export function TourCard({ tour }: TourCardProps) {
+  const photo = photosFor(tour)[0] ?? tour.photo
+  const category = categoryById(tour.categoryId).name
+
+  return (
+    <article className="flex h-full flex-col border border-forest/10 bg-ivory">
+      <div className="aspect-[4/3] shrink-0 overflow-hidden bg-[#e4eadb]">
+        {photo ? (
+          <img
+            src={photo.src}
+            alt={photo.alt}
+            className="h-full w-full object-cover"
+            style={{ objectPosition: photo.position }}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <p className="flex h-full items-center px-4 text-sm text-forest">
+            Official tour photo pending
+          </p>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <p className="text-[0.6875rem] tracking-[0.14em] text-olive uppercase">{category}</p>
+        <h2 className="mt-2 line-clamp-2 min-h-[3.5rem] text-[1.75rem] leading-tight">{tour.name}</h2>
+        <p className="mt-2 min-h-10 text-sm leading-5 text-forest">
+          {tour.price.mode === 'single' ? (
+            formatMoney(tour.price.amount)
+          ) : (
+            <>
+              Single {formatMoney(tour.price.single)}
+              <span className="text-charcoal/50"> · </span>
+              Double {formatMoney(tour.price.double)}
+            </>
+          )}
+        </p>
+        <p className="mt-2 line-clamp-2 min-h-11 text-sm leading-5 text-charcoal">{tour.summary}</p>
+        <Link
+          to={publicRoutes.tour(tour.slug)}
+          className="mt-4 inline-flex w-fit border border-forest/20 px-4 py-2.5 text-sm text-forest no-underline"
+        >
+          View Details
+        </Link>
+      </div>
+    </article>
+  )
+}

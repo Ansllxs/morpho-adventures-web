@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import { Logo } from '@/components/public/Logo'
+import { WhatsAppLink } from '@/components/public/WhatsAppLink'
+import { generalBookingMessage } from '@/features/settings/whatsapp'
 import { Container } from '@/components/ui/Container'
 import { publicNavigation } from '@/constants/navigation'
-import { publicRoutes } from '@/constants/routes'
 import { cn } from '@/utils/cn'
 
 export function PublicHeader() {
@@ -42,12 +43,12 @@ function PublicHeaderBar() {
             ))}
           </ul>
         </nav>
-        <Link
-          to={publicRoutes.contact}
+        <WhatsAppLink
+          message={generalBookingMessage()}
           className="hidden items-center bg-forest px-6 py-3.5 text-base text-ivory no-underline lg:inline-flex"
         >
           Book on WhatsApp
-        </Link>
+        </WhatsAppLink>
         <button
           type="button"
           className="border border-forest/20 px-3 py-2 text-sm text-forest lg:hidden"
@@ -81,13 +82,13 @@ function PublicHeaderBar() {
                 {item.label}
               </NavLink>
             ))}
-            <Link
-              to={publicRoutes.contact}
+            <WhatsAppLink
+              message={generalBookingMessage()}
               onClick={() => setOpen(false)}
               className="mt-3 bg-forest px-6 py-3.5 text-center text-base text-ivory no-underline"
             >
               Book on WhatsApp
-            </Link>
+            </WhatsAppLink>
           </Container>
         </nav>
       ) : null}

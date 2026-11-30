@@ -1,14 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { MediaFrame } from '@/components/public/MediaFrame'
+import { TourCard } from '@/components/public/TourCard'
 import { Container } from '@/components/ui/Container'
-import {
-  categories,
-  categoryById,
-  formatTourPrice,
-  tours,
-  type CategoryId,
-} from '@/features/tours/catalog'
+import { categories, categoryById, publicTours, type CategoryId } from '@/features/tours/catalog'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { cn } from '@/utils/cn'
 
@@ -27,7 +21,7 @@ export function ToursPage() {
 
   const visible = useMemo(() => {
     const normalized = query.trim().toLowerCase()
-    return tours.filter((tour) => {
+    return publicTours().filter((tour) => {
       const matchesCategory = active === 'all' || tour.categoryId === active
       const matchesQuery = normalized.length === 0 || tour.name.toLowerCase().includes(normalized)
       return matchesCategory && matchesQuery
@@ -48,10 +42,10 @@ export function ToursPage() {
         <span className="h-px w-8 bg-gold" aria-hidden="true" />
         La Fortuna, Costa Rica
       </p>
-      <h1 className="mt-4 text-5xl md:text-6xl lg:text-7xl">Explore our tours</h1>
-      <p className="mt-3">Find an experience by category.</p>
+      <h1 className="mt-4 max-w-4xl text-5xl md:text-6xl lg:text-7xl">Explore our tours</h1>
+      <p className="mt-3 max-w-2xl text-lg">Find an experience by category.</p>
 
-      <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Categories">
           {filters.map((filter) => {
             const selected = filter === active
@@ -63,7 +57,7 @@ export function ToursPage() {
                 aria-pressed={selected}
                 onClick={() => selectCategory(filter)}
                 className={cn(
-                  'border px-4 py-2.5 text-base',
+                  'border px-3 py-2 text-sm',
                   selected
                     ? 'border-forest bg-forest text-ivory'
                     : 'border-forest/15 bg-ivory text-forest',
@@ -75,44 +69,44 @@ export function ToursPage() {
           })}
         </div>
         <label className="text-sm text-forest">
-          <span className="sr-only">Search tours</span>
+          <span className="sr-only">Search tours by name</span>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search by name"
-            className="w-full border border-forest/15 bg-ivory px-3 py-2.5 lg:w-72"
+            type="search"
+            className="w-full border border-forest/15 bg-ivory px-3 py-2 lg:w-64"
           />
         </label>
       </div>
 
-      <p className="mt-6 text-sm">
+      <p className="mt-5 text-sm">
         {visible.length} {visible.length === 1 ? 'experience' : 'experiences'}
       </p>
 
-      <ul className="mt-4 grid gap-5 lg:grid-cols-2">
-        {visible.map((tour) => (
-          <li key={tour.slug} className="border border-forest/10 bg-ivory">
-            <MediaFrame
-              photo={tour.photo}
-              pendingLabel="Official tour photo pending"
-              className="aspect-[16/8] min-h-36"
-            />
-            <div className="p-5">
-              <p className="text-xs tracking-wide text-olive">
-                {categoryById(tour.categoryId).name}
-              </p>
-              <h2 className="mt-2 text-3xl lg:text-4xl">{tour.name}</h2>
-              <p className="mt-1 text-sm">{formatTourPrice(tour.price)}</p>
-              <p className="mt-3 text-sm leading-relaxed">{tour.summary}</p>
-              <p className="mt-4 text-xs tracking-wide text-forest">What to bring</p>
-              <p className="mt-1 text-sm">{tour.bring}</p>
-              <button type="button" className="mt-5 bg-forest px-6 py-3.5 text-base text-ivory">
-                Book on WhatsApp
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+      {visible.length === 0 ? (
+        <div className="mt-4 border border-forest/10 px-6 py-12">
+          <p className="text-lg">No tours match this search.</p>
+          <button
+            type="button"
+            className="mt-4 border border-forest/20 px-4 py-2.5 text-sm text-forest"
+            onClick={() => {
+              setQuery('')
+              selectCategory('all')
+            }}
+          >
+            Clear filters
+          </button>
+        </div>
+      ) : (
+        <ul className="mt-4 grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3 xl:gap-5">
+          {visible.map((tour) => (
+            <li key={tour.slug} className="min-w-0">
+              <TourCard tour={tour} />
+            </li>
+          ))}
+        </ul>
+      )}
     </Container>
   )
 }

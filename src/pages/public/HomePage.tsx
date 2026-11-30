@@ -2,9 +2,13 @@ import { Link } from 'react-router'
 import { HeroCollage } from '@/components/public/HeroCollage'
 import { StackedSection } from '@/components/public/StackedSection'
 import { MediaFrame } from '@/components/public/MediaFrame'
+import { WhatsAppLink } from '@/components/public/WhatsAppLink'
 import { Container } from '@/components/ui/Container'
-import { categories, closingPhoto } from '@/features/tours/catalog'
+import { categories } from '@/features/tours/catalog'
+import bookingLandscape from '@/assets/tours-seleccion/volcan-el-silencio/02.webp'
+import tropicalLodge from '@/assets/accommodation/tropical-lodge-evening.jpg'
 import { publicRoutes } from '@/constants/routes'
+import { generalBookingMessage } from '@/features/settings/whatsapp'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 export function HomePage() {
@@ -13,8 +17,8 @@ export function HomePage() {
 
   return (
     <>
-      <div className="xl:h-[calc((100svh-var(--header-height))*2)]">
-      <section className="flex min-h-[calc(100svh-var(--header-height))] items-start xl:sticky xl:top-[var(--header-height)] xl:z-0 xl:h-[calc(100svh-var(--header-height))] xl:min-h-0">
+      <div className="md:h-[calc((100svh-var(--header-height))*2)] motion-reduce:md:h-auto">
+      <section className="flex min-h-[calc(100svh-var(--header-height))] items-start md:sticky md:top-[var(--header-height)] md:z-0 md:h-[calc(100svh-var(--header-height))] md:min-h-0 motion-reduce:md:static motion-reduce:md:h-auto">
       <Container className="grid w-full items-center gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] lg:gap-8 lg:px-[clamp(2.5rem,3.2vw,4rem)] xl:pt-8 xl:pb-6">
         <div>
           <p className="flex items-center gap-3 text-xs tracking-[0.16em] text-forest uppercase">
@@ -44,7 +48,7 @@ export function HomePage() {
       </div>
 
       <StackedSection zIndex={10} overHero hold className="bg-ivory">
-      <Container className="pt-8 pb-16 lg:pb-24 xl:pt-[calc(var(--header-height)+1.25rem)]">
+      <Container className="pt-8 pb-16 lg:pb-24 md:pt-[calc(var(--header-height)+1.25rem)]">
         <p className="flex items-center gap-3 text-xs tracking-[0.16em] text-forest uppercase">
           <span className="h-px w-8 bg-gold" aria-hidden="true" />
           Our tours
@@ -78,7 +82,15 @@ export function HomePage() {
 
       <StackedSection zIndex={20} cover hold className="bg-ivory">
       <Container className="grid items-center gap-10 pb-16 lg:grid-cols-2 lg:gap-16 lg:pb-24">
-        <MediaFrame pendingLabel="Official photo pending" className="min-h-72 lg:min-h-[28rem]" />
+        <MediaFrame
+          photo={{
+            src: tropicalLodge,
+            alt: 'A tropical lodge at dusk, shown as an example of the kind of stay Morpho Adventures can help you find',
+            position: 'center 45%',
+          }}
+          pendingLabel="Official photo pending"
+          className="min-h-72 lg:min-h-[28rem]"
+        />
         <div>
           <p className="flex items-center gap-3 text-xs tracking-[0.16em] text-forest uppercase">
             <span className="h-px w-8 bg-gold" aria-hidden="true" />
@@ -87,6 +99,10 @@ export function HomePage() {
           <h2 className="mt-4 text-4xl md:text-5xl lg:text-6xl">More Than Tours</h2>
           <p className="mt-4 max-w-md text-lg">
             From accommodation and dining to an itinerary built around your trip.
+          </p>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-charcoal/75">
+            The photograph is an example of a tropical stay. It is not a Morpho Adventures
+            property.
           </p>
           <Link
             to={publicRoutes.travelPlanning}
@@ -98,25 +114,46 @@ export function HomePage() {
       </Container>
       </StackedSection>
 
-      <StackedSection zIndex={30} cover className="bg-forest text-ivory">
-      <section className="bg-forest text-ivory">
-        <div className="grid lg:grid-cols-2">
-          <div className="py-14 pr-[clamp(1.25rem,2.5vw,3.5rem)] pl-[max(1.25rem,calc((100vw-1600px)/2+clamp(1.25rem,2.5vw,3.5rem)))] lg:py-24">
-            <h2 className="max-w-xl text-4xl text-ivory md:text-5xl lg:text-6xl">
-              Ready for your next adventure?
-            </h2>
-            <Link
-              to={publicRoutes.contact}
-              className="mt-8 inline-flex bg-ivory px-6 py-3.5 text-base text-forest no-underline"
-            >
-              Book on WhatsApp
-            </Link>
-          </div>
-          <MediaFrame
-            photo={closingPhoto}
-            pendingLabel="Official photo pending"
-            className="min-h-72 lg:min-h-full"
-          />
+      <StackedSection zIndex={30} cover hold className="bg-forest text-ivory">
+      <section className="relative h-[26rem] overflow-hidden text-ivory md:h-[28rem] lg:h-[30rem] xl:h-[32rem]">
+        <img
+          src={bookingLandscape}
+          alt="Arenal rising over the rainforest under a soft evening sky"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: '62% 36%' }}
+          decoding="async"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,#143B2B_0%,#143B2B_18%,rgba(20,59,43,0.82)_36%,rgba(20,59,43,0.28)_50%,rgba(20,59,43,0)_62%)] max-md:bg-[linear-gradient(90deg,#143B2B_0%,rgba(20,59,43,0.88)_46%,rgba(20,59,43,0.35)_70%,rgba(20,59,43,0)_88%)]" />
+        <div className="relative flex h-full max-w-xl flex-col justify-center pr-8 pl-[max(1.25rem,calc((100vw-1600px)/2+clamp(1.25rem,2.5vw,3.5rem)))] sm:pr-12">
+          <p className="flex items-center gap-3 text-xs tracking-[0.18em] text-ivory uppercase">
+            <span className="h-px w-8 bg-gold" aria-hidden="true" />
+            Plan your experience
+          </p>
+          <h2 className="mt-5 max-w-md text-4xl text-ivory md:text-5xl lg:text-6xl">
+            Ready for your next adventure?
+          </h2>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-ivory">
+            Let us help you explore the best of Costa Rica with personalized recommendations.
+          </p>
+          <WhatsAppLink
+            message={generalBookingMessage()}
+            className="mt-7 inline-flex w-fit items-center gap-3 bg-ivory px-5 py-3.5 text-base text-forest no-underline"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-none stroke-current">
+              <path
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                d="M12 21a8.7 8.7 0 0 1-4.4-1.2L4 21l1.3-3.4A8.8 8.8 0 1 1 12 21Z"
+              />
+              <path
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                d="M9.2 10.2c.2-.5.4-.5.7-.5h.5c.2 0 .4 0 .5.4.2.5.6 1.4.6 1.5.1.1 0 .3-.1.4l-.3.4c-.1.1-.2.3 0 .5.2.3.7 1.1 1.5 1.5.3.2.5.1.6 0l.5-.5c.1-.1.3-.1.5 0 .2.1 1.1.5 1.3.6.2.1.3.2.3.4.1.4-.2 1.2-.7 1.5-.4.3-1 .4-1.7.2-1.5-.4-3.4-1.6-4.5-3.4-.8-1.3-.9-2.3-.7-2.8Z"
+              />
+            </svg>
+            Book on WhatsApp
+          </WhatsAppLink>
         </div>
       </section>
       </StackedSection>

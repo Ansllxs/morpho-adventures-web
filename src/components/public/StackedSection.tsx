@@ -1,7 +1,7 @@
 import { useLayoutEffect, useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '@/utils/cn'
 
-const DESKTOP = '(min-width: 80rem)'
+const STACK = '(min-width: 48rem)'
 
 type StackedSectionProps = {
   children: ReactNode
@@ -29,13 +29,13 @@ function usePrefersReducedMotion() {
   return reduced
 }
 
-function contentExtent(node: HTMLElement) {
-  const top = node.getBoundingClientRect().top
-  let bottom = 0
-  for (const el of node.querySelectorAll('h1, h2, h3, p, a, img, li')) {
-    bottom = Math.max(bottom, el.getBoundingClientRect().bottom - top)
-  }
-  return bottom
+function coverTarget(wrapper: HTMLElement) {
+  const next = wrapper.nextElementSibling
+  if (next instanceof HTMLElement && next.dataset.stackCover === 'true') return next
+  if (next) return null
+  const footer = document.querySelector('footer')
+  if (footer instanceof HTMLElement && footer.dataset.stackCover === 'true') return footer
+  return null
 }
 
 function useStackedHold(active: boolean) {
@@ -48,37 +48,26 @@ function useStackedHold(active: boolean) {
     if (!node || !spacer || !active) return
 
     const apply = () => {
-      const next = node.parentElement?.nextElementSibling
-      const desktop = window.matchMedia(DESKTOP).matches
+      const next = coverTarget(node.parentElement ?? node)
+      const stack = window.matchMedia(STACK).matches
 
-      if (!desktop) {
+      if (!stack) {
         node.style.top = ''
         spacer.style.height = ''
-        if (next instanceof HTMLElement && next.dataset.stackCover === 'true') next.style.marginTop = ''
+        if (next) next.style.marginTop = ''
         return
       }
 
       const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 0
       const height = node.offsetHeight
       const stickyTop = Math.min(headerHeight, window.innerHeight - height)
-      const docTop = node.getBoundingClientRect().top + window.scrollY
-      const remaining =
-        document.documentElement.scrollHeight - window.innerHeight - Math.max(0, docTop - stickyTop)
       const viewportRoom = Math.max(0, window.innerHeight - headerHeight)
-      let reveal = Math.min(height, viewportRoom)
+      const incoming = next?.offsetHeight ?? viewportRoom
+      const reveal = Math.max(0, Math.round(Math.min(height, viewportRoom, incoming)))
 
-      if (reveal > remaining) {
-        const slack = Math.max(0, height - contentExtent(node))
-        reveal = Math.min(remaining, slack)
-      }
-
-      reveal = Math.max(0, Math.round(reveal))
       node.style.top = `${Math.round(stickyTop)}px`
       spacer.style.height = `${reveal}px`
-
-      if (next instanceof HTMLElement && next.dataset.stackCover === 'true') {
-        next.style.marginTop = reveal ? `-${reveal}px` : ''
-      }
+      if (next) next.style.marginTop = reveal ? `-${reveal}px` : ''
     }
 
     apply()
@@ -90,12 +79,42 @@ function useStackedHold(active: boolean) {
       window.removeEventListener('resize', apply)
       node.style.top = ''
       spacer.style.height = ''
-      const next = node.parentElement?.nextElementSibling
-      if (next instanceof HTMLElement && next.dataset.stackCover === 'true') next.style.marginTop = ''
+      const next = coverTarget(node.parentElement ?? node)
+      if (next) next.style.marginTop = ''
     }
   }, [active])
 
   return { sectionRef, spacerRef }
+}
+
+function useMobileRise(active: boolean) {
+  const wrapperRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const node = wrapperRef.current
+    if (!node || !active) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const wide = window.matchMedia(STACK)
+    if (reduce.matches || wide.matches) return
+
+    node.style.opacity = '0'
+    node.style.transform = 'translateY(1.25rem)'
+    node.style.transition = 'opacity 700ms ease, transform 700ms ease'
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        node.style.opacity = '1'
+        node.style.transform = 'none'
+        observer.disconnect()
+      },
+      { threshold: 0.01 },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [active])
+
+  return wrapperRef
 }
 
 export function StackedSection({
@@ -109,17 +128,22 @@ export function StackedSection({
   const reduced = usePrefersReducedMotion()
   const pin = hold && !reduced
   const { sectionRef, spacerRef } = useStackedHold(pin)
+  const wrapperRef = useMobileRise(!reduced)
 
   return (
     <div
-      className={cn('relative', overHero && 'xl:-mt-[calc(100svh-var(--header-height))]')}
+      ref={wrapperRef}
+      className={cn(
+        'relative',
+        overHero && 'md:-mt-[calc(100svh-var(--header-height))] motion-reduce:md:mt-0',
+      )}
       data-stack-cover={cover && !reduced ? 'true' : undefined}
       style={{ zIndex }}
     >
-      <div ref={sectionRef} className={cn(pin && 'xl:sticky xl:top-[var(--header-height)]', className)}>
+      <div ref={sectionRef} className={cn(pin && 'md:sticky md:top-[var(--header-height)]', className)}>
         {children}
       </div>
-      {pin ? <div ref={spacerRef} aria-hidden="true" className="hidden xl:block" /> : null}
+      {pin ? <div ref={spacerRef} aria-hidden="true" className="hidden md:block" /> : null}
     </div>
   )
 }

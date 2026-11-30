@@ -3,6 +3,7 @@ import atvJungleMaleku from '@/assets/tours/atv-jungle-maleku.jpg'
 import bridgeHero from '@/assets/tours/bridge-hero.png'
 import discoveryAdventure from '@/assets/tours/discovery-adventure.jpg'
 import malekuGallery from '@/assets/tours/maleku-gallery.jpg'
+import malekuExperience from '@/assets/tours-seleccion/side-by-side/08.webp'
 import arenalForest from '@/assets/tours/portada-4-arenal-y-el-bosque.jpg'
 import rioAerial from '@/assets/tours/portada-4-vista-aerea-de-rio-celeste.jpg'
 import bridgesWalk from '@/assets/tours/portada-4-puentes-colgantes.jpg'
@@ -29,16 +30,58 @@ export type Photo = {
 export type TourPrice =
   { mode: 'single'; amount: number } | { mode: 'double'; single: number; double: number }
 
+export type PricingOption = {
+  id: string
+  label: string
+  amount: number
+}
+
+export type ItineraryEntry = {
+  id: string
+  title: string
+  detail?: string
+}
+
+export type TourFaq = {
+  id: string
+  question: string
+  answer: string
+}
+
 export type Tour = {
+  id: string
   slug: string
   name: string
   categoryId: CategoryId
   summary: string
   bring: string
   price: TourPrice
-  status: 'draft'
+  currency?: 'USD'
+  status: 'draft' | 'published'
   photo?: Photo
   gallery?: Photo[]
+  published?: boolean
+  featured?: boolean
+  description?: string
+  location?: string
+  duration?: string
+  departureTimes?: readonly string[]
+  difficulty?: string
+  minimumAge?: string
+  minimumGroupSize?: string
+  highlights?: readonly string[]
+  itinerary?: readonly ItineraryEntry[]
+  pricingOptions?: readonly PricingOption[]
+  included?: readonly string[]
+  excluded?: readonly string[]
+  whatToBring?: readonly string[]
+  requirements?: readonly string[]
+  recommendations?: string
+  important?: string
+  transportation?: string
+  meals?: string
+  faqs?: readonly TourFaq[]
+  schedule?: string
 }
 
 export type Category = {
@@ -84,6 +127,11 @@ export const categories: Category[] = [
     name: 'Cultural Experiences',
     slug: 'cultural-experiences',
     homeLabel: 'Cultural Experiences',
+    photo: {
+      src: malekuExperience,
+      alt: 'Maleku hosts sharing traditional instruments inside a thatched community house',
+      position: 'center 42%',
+    },
   },
   {
     id: 'full-day',
@@ -94,7 +142,7 @@ export const categories: Category[] = [
   },
 ]
 
-export const tours: Tour[] = [
+const tourRecords: Omit<Tour, 'id' | 'currency'>[] = [
   {
     slug: 'rio-celeste',
     name: 'Río Celeste',
@@ -235,6 +283,12 @@ export const tours: Tour[] = [
   },
 ]
 
+export const tours: Tour[] = tourRecords.map((tour) => ({
+  ...tour,
+  id: tour.slug,
+  currency: 'USD',
+}))
+
 export type HeroSlide = {
   id: string
   panels: Photo[]
@@ -297,8 +351,21 @@ export function categoryById(id: CategoryId) {
   return category
 }
 
+export function isPublishedTour(tour: Tour) {
+  return tour.published !== false
+}
+
+export function publicTours() {
+  return tours.filter(isPublishedTour)
+}
+
 export function tourBySlug(slug: string) {
   return tours.find((tour) => tour.slug === slug)
+}
+
+export function publicTourBySlug(slug: string) {
+  const tour = tourBySlug(slug)
+  return tour && isPublishedTour(tour) ? tour : undefined
 }
 
 export function toursInCategory(id: CategoryId) {
@@ -307,6 +374,19 @@ export function toursInCategory(id: CategoryId) {
 
 export function formatMoney(amount: number) {
   return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`
+}
+
+export function pricingOptionsFor(tour: Pick<Tour, 'price' | 'pricingOptions'>): PricingOption[] {
+  if (tour.pricingOptions && tour.pricingOptions.length > 0) {
+    return [...tour.pricingOptions]
+  }
+  if (tour.price.mode === 'single') {
+    return [{ id: 'standard', label: 'Per person', amount: tour.price.amount }]
+  }
+  return [
+    { id: 'single', label: 'Single', amount: tour.price.single },
+    { id: 'double', label: 'Double', amount: tour.price.double },
+  ]
 }
 
 export function formatTourPrice(price: TourPrice) {

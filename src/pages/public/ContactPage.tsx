@@ -1,7 +1,9 @@
 import { MediaFrame } from '@/components/public/MediaFrame'
+import { WhatsAppLink } from '@/components/public/WhatsAppLink'
 import { Container } from '@/components/ui/Container'
 import { closingPhoto } from '@/features/tours/catalog'
 import { contactSettings } from '@/features/settings/contact'
+import { contactMessage } from '@/features/settings/whatsapp'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 export function ContactPage() {
@@ -25,7 +27,12 @@ export function ContactPage() {
       <ul id="contact-details" className="mt-6 grid gap-4 md:grid-cols-3">
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">WhatsApp</h2>
-          <p className="mt-2 text-sm">{contactSettings.publicWhatsappLabel}</p>
+          <WhatsAppLink
+            message={contactMessage()}
+            className="mt-2 inline-flex text-sm text-forest no-underline"
+          >
+            {contactSettings.whatsappDisplay}
+          </WhatsAppLink>
         </li>
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">Email</h2>
@@ -38,9 +45,12 @@ export function ContactPage() {
           </p>
         </li>
       </ul>
-      <button type="button" className="mt-8 bg-forest px-6 py-3.5 text-base text-ivory">
+      <WhatsAppLink
+        message={contactMessage()}
+        className="mt-8 inline-flex bg-forest px-6 py-3.5 text-base text-ivory no-underline"
+      >
         Book on WhatsApp
-      </button>
+      </WhatsAppLink>
     </Container>
   )
 }

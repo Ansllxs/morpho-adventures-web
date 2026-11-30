@@ -1,8 +1,17 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { MediaFrame } from '@/components/public/MediaFrame'
+import { FieldList } from '@/components/admin/FieldList'
 import { adminRoutes, publicRoutes } from '@/constants/routes'
-import { categories, formatAmount, tourBySlug, type CategoryId } from '@/features/tours/catalog'
+import {
+  categories,
+  formatAmount,
+  tourBySlug,
+  type CategoryId,
+  type ItineraryEntry,
+  type TourFaq,
+} from '@/features/tours/catalog'
+import { photosFor } from '@/features/tours/photos'
+import { validateTourDraft } from '@/features/tours/validation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { cn } from '@/utils/cn'
 
@@ -10,7 +19,26 @@ type AdminTourEditorPageProps = {
   mode: 'create' | 'edit'
 }
 
-type Section = 'ficha' | 'fotos' | 'publicacion'
+type Section = 'general' | 'detalles' | 'itinerario' | 'fotos' | 'preguntas' | 'publicacion'
+
+type PhotoDraft = {
+  id: string
+  src: string
+  alt: string
+}
+
+const sections = [
+  ['general', 'Información general'],
+  ['detalles', 'Detalles de la experiencia'],
+  ['itinerario', 'Itinerario'],
+  ['fotos', 'Fotos'],
+  ['preguntas', 'Preguntas frecuentes'],
+  ['publicacion', 'Publicación'],
+] as const
+
+function isSection(value: string | null): value is Section {
+  return sections.some(([id]) => id === value)
+}
 
 function slugify(value: string) {
   return value
@@ -21,39 +49,75 @@ function slugify(value: string) {
     .replace(/(^-|-$)/g, '')
 }
 
-function isSection(value: string | null): value is Section {
-  return value === 'ficha' || value === 'fotos' || value === 'publicacion'
+function moveItem<T>(items: T[], index: number, direction: -1 | 1) {
+  const next = index + direction
+  if (next < 0 || next >= items.length) return items
+  const copy = [...items]
+  const [item] = copy.splice(index, 1)
+  copy.splice(next, 0, item)
+  return copy
 }
+
+const pendingNotice =
+  'Estos cambios se quedan en esta pantalla. Guardar, publicar, eliminar y subir las fotos al catálogo requiere conectar Supabase. No se ha guardado nada.'
 
 export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
   const { id } = useParams()
   const tour = mode === 'edit' && id ? tourBySlug(id) : undefined
   const [params, setParams] = useSearchParams()
   const requested = params.get('seccion')
-  const section: Section = mode === 'create' ? 'ficha' : isSection(requested) ? requested : 'ficha'
+  const section: Section = isSection(requested) ? requested : 'general'
   const [name, setName] = useState(tour?.name ?? '')
   const [summary, setSummary] = useState(tour?.summary ?? '')
-  const [bring, setBring] = useState(tour?.bring ?? '')
+  const [description, setDescription] = useState(tour?.description ?? '')
+  const [location, setLocation] = useState(tour?.location ?? '')
   const [categoryId, setCategoryId] = useState<CategoryId | ''>(tour?.categoryId ?? '')
   const [priceMode, setPriceMode] = useState<'single' | 'double'>(tour?.price.mode ?? 'single')
   const [singlePrice, setSinglePrice] = useState(
     tour
       ? formatAmount(tour.price.mode === 'single' ? tour.price.amount : tour.price.single)
-      : '0.00',
+      : '',
   )
   const [doublePrice, setDoublePrice] = useState(
-    tour && tour.price.mode === 'double' ? formatAmount(tour.price.double) : '0.00',
+    tour && tour.price.mode === 'double' ? formatAmount(tour.price.double) : '',
   )
-  const [altText, setAltText] = useState(tour?.photo?.alt ?? '')
+  const [duration, setDuration] = useState(tour?.duration ?? '')
+  const [difficulty, setDifficulty] = useState(tour?.difficulty ?? '')
+  const [minimumAge, setMinimumAge] = useState(tour?.minimumAge ?? '')
+  const [minimumGroupSize, setMinimumGroupSize] = useState(tour?.minimumGroupSize ?? '')
+  const [transportation, setTransportation] = useState(tour?.transportation ?? '')
+  const [meals, setMeals] = useState(tour?.meals ?? '')
+  const [recommendations, setRecommendations] = useState(tour?.recommendations ?? '')
+  const [important, setImportant] = useState(tour?.important ?? '')
+  const [departureTimes, setDepartureTimes] = useState<string[]>([...(tour?.departureTimes ?? [])])
+  const [highlights, setHighlights] = useState<string[]>([...(tour?.highlights ?? [])])
+  const [included, setIncluded] = useState<string[]>([...(tour?.included ?? [])])
+  const [excluded, setExcluded] = useState<string[]>([...(tour?.excluded ?? [])])
+  const [whatToBring, setWhatToBring] = useState<string[]>(
+    tour?.whatToBring?.length ? [...tour.whatToBring] : tour?.bring ? [tour.bring] : [],
+  )
+  const [requirements, setRequirements] = useState<string[]>([...(tour?.requirements ?? [])])
+  const [itinerary, setItinerary] = useState<ItineraryEntry[]>(
+    tour?.itinerary ? tour.itinerary.map((entry) => ({ ...entry })) : [],
+  )
+  const [faqs, setFaqs] = useState<TourFaq[]>(tour?.faqs ? tour.faqs.map((item) => ({ ...item })) : [])
+  const [photos, setPhotos] = useState<PhotoDraft[]>(() =>
+    tour
+      ? photosFor(tour).map((photo, index) => ({
+          id: `${tour.slug}-${index}`,
+          src: photo.src,
+          alt: photo.alt,
+        }))
+      : [],
+  )
+  const [status, setStatus] = useState<'draft' | 'published'>(
+    tour?.published === false ? 'draft' : tour?.status === 'published' ? 'published' : 'draft',
+  )
+  const [featured, setFeatured] = useState(tour?.featured === true)
+  const [errors, setErrors] = useState<string[]>([])
+  const [notice, setNotice] = useState('')
 
-  const title =
-    mode === 'create'
-      ? 'Nuevo tour'
-      : section === 'fotos'
-        ? 'Fotos del tour'
-        : section === 'publicacion'
-          ? 'Publicación'
-          : 'Editar tour'
+  const title = mode === 'create' ? 'Nuevo tour' : 'Editar tour'
   useDocumentTitle(title)
 
   const slug = useMemo(
@@ -63,6 +127,38 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const nextErrors = validateTourDraft({
+      name,
+      categoryId,
+      summary,
+      description,
+      location,
+      priceMode,
+      singlePrice,
+      doublePrice,
+      duration,
+      difficulty,
+      minimumAge,
+      minimumGroupSize,
+      transportation,
+      meals,
+      recommendations,
+      important,
+      departureTimes: departureTimes.map((value, index) => ({ id: String(index), value })),
+      highlights: highlights.map((value, index) => ({ id: String(index), value })),
+      included: included.map((value, index) => ({ id: String(index), value })),
+      excluded: excluded.map((value, index) => ({ id: String(index), value })),
+      whatToBring: whatToBring.map((value, index) => ({ id: String(index), value })),
+      requirements: requirements.map((value, index) => ({ id: String(index), value })),
+      itinerary: itinerary.map((entry) => ({
+        id: entry.id,
+        title: entry.title,
+        detail: entry.detail ?? '',
+      })),
+      faqs,
+    })
+    setErrors(nextErrors)
+    setNotice(nextErrors.length === 0 ? pendingNotice : '')
   }
 
   function openSection(next: Section) {
@@ -73,9 +169,7 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
     return (
       <div>
         <h1 className="text-5xl">Tour no encontrado</h1>
-        <p className="mt-3 text-sm">
-          Este identificador no está en el catálogo de las referencias.
-        </p>
+        <p className="mt-3 text-sm">Este identificador no está en el catálogo de las referencias.</p>
         <Link to={adminRoutes.tours} className="mt-6 inline-flex text-forest">
           Volver a tours
         </Link>
@@ -86,238 +180,503 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
   return (
     <div className="max-w-3xl">
       <h1 className="text-5xl md:text-6xl">{title}</h1>
-      {mode === 'create' ? (
-        <p className="mt-3 text-sm">Completa la ficha para guardar el tour como borrador.</p>
-      ) : (
-        <p className="mt-3 text-sm">{tour?.name} · Borrador</p>
-      )}
-
-      {mode === 'edit' ? (
-        <div className="mt-6 flex gap-6 border-b border-forest/10 text-sm">
-          {(
-            [
-              ['ficha', 'Ficha'],
-              ['fotos', 'Fotos'],
-              ['publicacion', 'Publicación'],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => openSection(value)}
-              className={cn(
-                'pb-3',
-                section === value
-                  ? 'text-forest underline decoration-gold underline-offset-8'
-                  : 'text-charcoal',
-              )}
-            >
-              {label}
-            </button>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed">
+        {mode === 'edit' ? `${tour?.name} · ` : ''}
+        La ficha pública usa estos campos. Completar un campo vacío no inventa datos oficiales: solo
+        se mostrará cuando la agencia lo guarde en Supabase.
+      </p>
+      <div className="mt-6 flex gap-5 overflow-x-auto border-b border-forest/10 text-sm">
+        {sections.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => openSection(value)}
+            className={cn(
+              'shrink-0 pb-3',
+              section === value
+                ? 'text-forest underline decoration-gold underline-offset-8'
+                : 'text-charcoal',
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {errors.length > 0 ? (
+        <ul className="mt-4 border border-forest/15 px-4 py-3 text-sm">
+          {errors.map((error) => (
+            <li key={error}>{error}</li>
           ))}
-        </div>
+        </ul>
       ) : null}
+      {notice ? <p className="mt-4 border border-gold/50 px-4 py-3 text-sm">{notice}</p> : null}
 
-      {section === 'ficha' ? (
-        <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-5" noValidate>
-          <label className="text-sm" htmlFor="tour-name">
-            Nombre del tour
-            <input
-              id="tour-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Nombre visible en el catálogo"
-              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-            />
-          </label>
-          <label className="text-sm" htmlFor="tour-slug">
-            Slug
-            <input
-              id="tour-slug"
-              value={slug}
-              readOnly
-              placeholder="Se genera a partir del nombre"
-              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-            />
-          </label>
-          <label className="text-sm" htmlFor="tour-category">
-            Categoría
-            <select
-              id="tour-category"
-              value={categoryId}
-              onChange={(event) => setCategoryId(event.target.value as CategoryId | '')}
-              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-            >
-              <option value="">Seleccionar categoría</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-sm" htmlFor="tour-summary">
-            Descripción
-            <textarea
-              id="tour-summary"
-              value={summary}
-              onChange={(event) => setSummary(event.target.value)}
-              placeholder="Describe la experiencia"
-              rows={4}
-              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-            />
-          </label>
-          <label className="text-sm" htmlFor="tour-bring">
-            Qué llevar
-            <textarea
-              id="tour-bring"
-              value={bring}
-              onChange={(event) => setBring(event.target.value)}
-              placeholder="Equipo y ropa recomendados"
-              rows={3}
-              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-            />
-          </label>
-          <label className="text-sm" htmlFor="price-mode">
-            Modalidad de precio
-            <select
-              id="price-mode"
-              value={priceMode}
-              onChange={(event) => setPriceMode(event.target.value as 'single' | 'double')}
-              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-            >
-              <option value="single">Simple: una tarifa</option>
-              <option value="double">Doble: individual y doble</option>
-            </select>
-          </label>
-          <label className="text-sm" htmlFor="single-price">
-            {priceMode === 'double' ? 'Precio individual (USD)' : 'Precio (USD)'}
-            <input
-              id="single-price"
-              inputMode="decimal"
-              value={singlePrice}
-              onChange={(event) => setSinglePrice(event.target.value)}
-              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-            />
-          </label>
-          {priceMode === 'double' ? (
-            <label className="text-sm" htmlFor="double-price">
-              Precio doble (USD)
+      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-5" noValidate>
+        {section === 'general' ? (
+          <>
+            <TextField id="tour-name" label="Nombre" value={name} onChange={setName} />
+            <label className="text-sm" htmlFor="tour-slug">
+              Slug
               <input
-                id="double-price"
-                inputMode="decimal"
-                value={doublePrice}
-                onChange={(event) => setDoublePrice(event.target.value)}
+                id="tour-slug"
+                value={slug}
+                readOnly
                 className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
               />
             </label>
-          ) : null}
-          <button type="submit" className="self-start bg-forest px-4 py-3 text-sm text-ivory">
-            {mode === 'create' ? 'Guardar borrador' : 'Guardar cambios'}
-          </button>
-        </form>
-      ) : null}
+            <label className="text-sm" htmlFor="tour-category">
+              Categoría
+              <select
+                id="tour-category"
+                value={categoryId}
+                onChange={(event) => setCategoryId(event.target.value as CategoryId | '')}
+                className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+              >
+                <option value="">Seleccionar categoría</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <TextArea id="tour-summary" label="Descripción corta" value={summary} onChange={setSummary} rows={3} />
+            <TextArea
+              id="tour-description"
+              label="Descripción completa"
+              value={description}
+              onChange={setDescription}
+              rows={6}
+            />
+            <label className="text-sm" htmlFor="price-mode">
+              Variantes de precio
+              <select
+                id="price-mode"
+                value={priceMode}
+                onChange={(event) => setPriceMode(event.target.value as 'single' | 'double')}
+                className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+              >
+                <option value="single">Una tarifa</option>
+                <option value="double">Individual y doble</option>
+              </select>
+            </label>
+            <TextField
+              id="single-price"
+              label={priceMode === 'double' ? 'Precio individual (USD)' : 'Precio (USD)'}
+              value={singlePrice}
+              onChange={setSinglePrice}
+            />
+            {priceMode === 'double' ? (
+              <TextField
+                id="double-price"
+                label="Precio doble (USD)"
+                value={doublePrice}
+                onChange={setDoublePrice}
+              />
+            ) : null}
+            <TextField id="tour-location" label="Ubicación" value={location} onChange={setLocation} />
+          </>
+        ) : null}
 
-      {section === 'fotos' && tour ? (
-        <form onSubmit={onSubmit} className="mt-6" noValidate>
-          <MediaFrame
-            photo={tour.photo}
-            pendingLabel="Foto oficial pendiente"
-            className="aspect-[16/6] min-h-40"
+        {section === 'detalles' ? (
+          <>
+            <TextField id="duration" label="Duración" value={duration} onChange={setDuration} />
+            <FieldList
+              label="Horarios de salida"
+              values={departureTimes}
+              onChange={setDepartureTimes}
+              addLabel="Añadir horario"
+              placeholder="Por ejemplo, 8:00 am"
+            />
+            <TextField id="difficulty" label="Dificultad" value={difficulty} onChange={setDifficulty} />
+            <TextField id="minimum-age" label="Edad mínima" value={minimumAge} onChange={setMinimumAge} />
+            <TextField
+              id="group-size"
+              label="Cantidad mínima de personas"
+              value={minimumGroupSize}
+              onChange={setMinimumGroupSize}
+            />
+            <TextField id="transport" label="Transporte" value={transportation} onChange={setTransportation} />
+            <TextField id="meals" label="Alimentación" value={meals} onChange={setMeals} />
+            <FieldList
+              label="Destacados"
+              values={highlights}
+              onChange={setHighlights}
+              addLabel="Añadir destacado"
+              placeholder="Un punto de la experiencia"
+            />
+            <FieldList
+              label="Servicios incluidos"
+              values={included}
+              onChange={setIncluded}
+              addLabel="Añadir incluido"
+              placeholder="Qué incluye la experiencia"
+            />
+            <FieldList
+              label="Servicios no incluidos"
+              values={excluded}
+              onChange={setExcluded}
+              addLabel="Añadir no incluido"
+              placeholder="Qué no incluye la experiencia"
+            />
+            <FieldList
+              label="Qué llevar"
+              values={whatToBring}
+              onChange={setWhatToBring}
+              addLabel="Añadir artículo"
+              placeholder="Equipo o ropa"
+            />
+            <FieldList
+              label="Requisitos"
+              values={requirements}
+              onChange={setRequirements}
+              addLabel="Añadir requisito"
+              placeholder="Condición para participar"
+            />
+            <TextArea
+              id="recommendations"
+              label="Recomendaciones"
+              value={recommendations}
+              onChange={setRecommendations}
+              rows={3}
+            />
+            <TextArea
+              id="important"
+              label="Información importante"
+              value={important}
+              onChange={setImportant}
+              rows={3}
+            />
+          </>
+        ) : null}
+
+        {section === 'itinerario' ? (
+          <EntryList
+            entries={itinerary}
+            onChange={setItinerary}
+            addLabel="Añadir parada"
+            emptyLabel="Todavía no hay paradas. Añade solo las que la agencia confirme."
+            create={() => ({ id: crypto.randomUUID(), title: '', detail: '' })}
           />
-          <button type="button" className="mt-4 bg-forest px-4 py-3 text-sm text-ivory">
-            + Subir fotos
-          </button>
-          <label className="mt-5 block text-sm" htmlFor="cover-alt">
-            Texto alternativo de portada
-            <input
-              id="cover-alt"
-              value={altText}
-              onChange={(event) => setAltText(event.target.value)}
-              placeholder="Describe lo que se ve en la foto"
-              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-            />
-          </label>
-          <p className="mt-4 text-sm leading-relaxed">
-            Puedes subir varias fotos a la vez y añadir más cuando quieras. Elige una como portada.
-            Cada foto admite texto alternativo, cambio de orden y eliminación.
-          </p>
-          <h2 className="mt-6 text-xl">
-            Galería · {(tour.photo ? 1 : 0) + (tour.gallery?.length ?? 0)} fotos de ejemplo
-          </h2>
-          <ul className="mt-3 flex flex-col gap-3">
-            {tour.photo ? (
-              <li className="flex gap-4 border border-forest/10 p-3">
-                <img src={tour.photo.src} alt="" className="h-16 w-20 object-cover" />
-                <div className="text-sm">
-                  <p>Portada</p>
-                  <p className="text-charcoal/70">Editar texto alternativo</p>
-                  <p className="mt-2">↑ ↓ · Eliminar</p>
-                </div>
-              </li>
-            ) : (
-              <li className="border border-forest/10 bg-[#e4eadb] p-4 text-sm text-forest">
-                Foto oficial pendiente
-              </li>
-            )}
-            {tour.gallery?.map((photo) => (
-              <li key={photo.src} className="flex gap-4 border border-forest/10 p-3">
-                <img src={photo.src} alt="" className="h-16 w-20 object-cover" />
-                <div className="text-sm">
-                  <p>Foto secundaria</p>
-                  <p className="text-charcoal/70">Editar texto alternativo</p>
-                  <p className="mt-2">↑ ↓ · Hacer portada · Eliminar</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <button
-            type="button"
-            className="mt-4 border border-forest/20 px-4 py-3 text-sm text-forest"
-          >
-            + Añadir más fotos
-          </button>
-          <button type="submit" className="mt-4 block bg-forest px-4 py-3 text-sm text-ivory">
-            Guardar cambios
-          </button>
-        </form>
-      ) : null}
+        ) : null}
 
-      {section === 'publicacion' && tour ? (
-        <form onSubmit={onSubmit} className="mt-6 max-w-xl" noValidate>
-          <label className="block text-sm" htmlFor="publish-status">
-            Estado
-            <input
-              id="publish-status"
-              readOnly
-              value="Borrador"
-              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-            />
-          </label>
-          <p className="mt-4 text-sm leading-relaxed">
-            Revisa nombre, categoría, descripción y precio antes de publicar. Puedes añadir la
-            portada y la galería después.
-          </p>
-          <p className="mt-4 text-sm">Ficha completa para publicar.</p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link
-              to={`${publicRoutes.tour(tour.slug)}`}
-              className="border border-forest/20 px-4 py-3 text-sm text-forest no-underline"
-            >
-              Vista previa
-            </Link>
-            <button type="button" className="bg-forest px-4 py-3 text-sm text-ivory">
-              Publicar tour
-            </button>
-          </div>
-          <p className="mt-6 text-sm">
-            Al despublicar, el tour vuelve a borrador y queda fuera del catálogo público.
-          </p>
-          <button type="submit" className="mt-4 bg-forest px-4 py-3 text-sm text-ivory">
-            Guardar cambios
-          </button>
-        </form>
+        {section === 'fotos' ? (
+          <PhotoFields photos={photos} onChange={setPhotos} />
+        ) : null}
+
+        {section === 'preguntas' ? (
+          <FaqFields faqs={faqs} onChange={setFaqs} />
+        ) : null}
+
+        {section === 'publicacion' ? (
+          <>
+            <label className="text-sm" htmlFor="publish-status">
+              Estado
+              <select
+                id="publish-status"
+                value={status}
+                onChange={(event) => setStatus(event.target.value as 'draft' | 'published')}
+                className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+              >
+                <option value="draft">Borrador</option>
+                <option value="published">Publicado</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={featured}
+                onChange={(event) => setFeatured(event.target.checked)}
+              />
+              Tour destacado
+            </label>
+            {slug ? (
+              <Link
+                to={publicRoutes.tour(slug)}
+                className="w-fit border border-forest/20 px-4 py-3 text-sm text-forest no-underline"
+              >
+                Vista previa
+              </Link>
+            ) : (
+              <p className="text-sm">Escribe un nombre para generar la vista previa.</p>
+            )}
+            <p className="text-sm leading-relaxed">
+              Publicar o despublicar todavía no cambia el sitio. Esa acción queda pendiente de
+              Supabase. Los tours actuales siguen visibles con la información oficial que ya existe.
+            </p>
+          </>
+        ) : null}
+
+        <button type="submit" className="self-start bg-forest px-4 py-3 text-sm text-ivory">
+          Revisar ficha
+        </button>
+      </form>
+    </div>
+  )
+}
+
+function TextField({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <label className="text-sm" htmlFor={id}>
+      {label}
+      <input
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+      />
+    </label>
+  )
+}
+
+function TextArea({
+  id,
+  label,
+  value,
+  onChange,
+  rows,
+}: {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  rows: number
+}) {
+  return (
+    <label className="text-sm" htmlFor={id}>
+      {label}
+      <textarea
+        id={id}
+        value={value}
+        rows={rows}
+        onChange={(event) => onChange(event.target.value)}
+        className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+      />
+    </label>
+  )
+}
+
+function EntryList({
+  entries,
+  onChange,
+  addLabel,
+  emptyLabel,
+  create,
+}: {
+  entries: ItineraryEntry[]
+  onChange: (entries: ItineraryEntry[]) => void
+  addLabel: string
+  emptyLabel: string
+  create: () => ItineraryEntry
+}) {
+  return (
+    <div>
+      {entries.length === 0 ? <p className="text-sm">{emptyLabel}</p> : null}
+      <ul className="flex flex-col gap-4">
+        {entries.map((entry, index) => (
+          <li key={entry.id} className="border border-forest/10 p-4">
+            <label className="block text-sm">
+              Título
+              <input
+                value={entry.title}
+                onChange={(event) =>
+                  onChange(
+                    entries.map((item) =>
+                      item.id === entry.id ? { ...item, title: event.target.value } : item,
+                    ),
+                  )
+                }
+                className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+              />
+            </label>
+            <label className="mt-3 block text-sm">
+              Detalle
+              <textarea
+                value={entry.detail ?? ''}
+                rows={3}
+                onChange={(event) =>
+                  onChange(
+                    entries.map((item) =>
+                      item.id === entry.id ? { ...item, detail: event.target.value } : item,
+                    ),
+                  )
+                }
+                className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+              />
+            </label>
+            <div className="mt-3 flex gap-3 text-sm">
+              <button type="button" onClick={() => onChange(moveItem(entries, index, -1))}>
+                Subir
+              </button>
+              <button type="button" onClick={() => onChange(moveItem(entries, index, 1))}>
+                Bajar
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange(entries.filter((item) => item.id !== entry.id))}
+              >
+                Quitar
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        className="mt-4 border border-forest/20 px-3 py-2 text-sm text-forest"
+        onClick={() => onChange([...entries, create()])}
+      >
+        {addLabel}
+      </button>
+    </div>
+  )
+}
+
+function FaqFields({ faqs, onChange }: { faqs: TourFaq[]; onChange: (faqs: TourFaq[]) => void }) {
+  return (
+    <div>
+      {faqs.length === 0 ? (
+        <p className="text-sm">No hay preguntas. Cada tour tiene las suyas; no se comparte una lista fija.</p>
       ) : null}
+      <ul className="flex flex-col gap-4">
+        {faqs.map((item, index) => (
+          <li key={item.id} className="border border-forest/10 p-4">
+            <label className="block text-sm">
+              Pregunta
+              <input
+                value={item.question}
+                onChange={(event) =>
+                  onChange(
+                    faqs.map((faq) =>
+                      faq.id === item.id ? { ...faq, question: event.target.value } : faq,
+                    ),
+                  )
+                }
+                className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+              />
+            </label>
+            <label className="mt-3 block text-sm">
+              Respuesta
+              <textarea
+                value={item.answer}
+                rows={3}
+                onChange={(event) =>
+                  onChange(
+                    faqs.map((faq) =>
+                      faq.id === item.id ? { ...faq, answer: event.target.value } : faq,
+                    ),
+                  )
+                }
+                className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+              />
+            </label>
+            <div className="mt-3 flex gap-3 text-sm">
+              <button type="button" onClick={() => onChange(moveItem(faqs, index, -1))}>
+                Subir
+              </button>
+              <button type="button" onClick={() => onChange(moveItem(faqs, index, 1))}>
+                Bajar
+              </button>
+              <button type="button" onClick={() => onChange(faqs.filter((faq) => faq.id !== item.id))}>
+                Quitar
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        className="mt-4 border border-forest/20 px-3 py-2 text-sm text-forest"
+        onClick={() => onChange([...faqs, { id: crypto.randomUUID(), question: '', answer: '' }])}
+      >
+        Añadir pregunta
+      </button>
+    </div>
+  )
+}
+
+function PhotoFields({
+  photos,
+  onChange,
+}: {
+  photos: PhotoDraft[]
+  onChange: (photos: PhotoDraft[]) => void
+}) {
+  return (
+    <div>
+      <p className="text-sm leading-relaxed">
+        La primera foto es la portada. Puedes reordenarla. Elegir archivos solo crea una vista
+        previa en el navegador; la carga real requiere Supabase Storage.
+      </p>
+      <label className="mt-4 inline-flex cursor-pointer bg-forest px-4 py-3 text-sm text-ivory">
+        Añadir fotos
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          className="sr-only"
+          onChange={(event) => {
+            const files = [...(event.target.files ?? [])]
+            onChange([
+              ...photos,
+              ...files.map((file) => ({
+                id: crypto.randomUUID(),
+                src: URL.createObjectURL(file),
+                alt: file.name,
+              })),
+            ])
+            event.target.value = ''
+          }}
+        />
+      </label>
+      <ul className="mt-4 flex flex-col gap-3">
+        {photos.map((photo, index) => (
+          <li key={photo.id} className="flex gap-4 border border-forest/10 p-3">
+            <img src={photo.src} alt="" className="h-16 w-24 object-cover" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm">{index === 0 ? 'Portada' : `Foto ${index + 1}`}</p>
+              <label className="mt-2 block text-sm">
+                Texto alternativo
+                <input
+                  value={photo.alt}
+                  onChange={(event) =>
+                    onChange(
+                      photos.map((item) =>
+                        item.id === photo.id ? { ...item, alt: event.target.value } : item,
+                      ),
+                    )
+                  }
+                  className="mt-1 w-full border border-forest/15 bg-ivory px-3 py-2"
+                />
+              </label>
+              <div className="mt-2 flex flex-wrap gap-3 text-sm">
+                <button type="button" onClick={() => onChange(moveItem(photos, index, -1))}>
+                  Subir
+                </button>
+                <button type="button" onClick={() => onChange(moveItem(photos, index, 1))}>
+                  Bajar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChange(photos.filter((item) => item.id !== photo.id))}
+                >
+                  Quitar
+                </button>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
