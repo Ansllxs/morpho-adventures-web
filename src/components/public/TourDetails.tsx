@@ -117,7 +117,7 @@ export function TourDetails({ tour }: TourDetailsProps) {
 
       <div className="mx-auto max-w-[1600px] px-[clamp(1.25rem,2.5vw,3.5rem)] py-12 lg:py-16">
         {content.narrative.length > 0 ? (
-          <section id="overview" className="scroll-mt-[var(--header-height)] max-w-3xl">
+          <section id="overview" className="max-w-3xl">
             <h2 className="text-4xl md:text-5xl">The Experience</h2>
             <div className="mt-5 space-y-4 text-base leading-relaxed">
               {content.narrative.map((paragraph) => (
@@ -141,7 +141,7 @@ export function TourDetails({ tour }: TourDetailsProps) {
         ) : null}
 
         {content.itinerary.length > 0 ? (
-          <section id="itinerary" className="scroll-mt-[var(--header-height)] mt-14 max-w-3xl">
+          <section id="itinerary" className="mt-14 max-w-3xl">
             <h2 className="text-4xl md:text-5xl">Itinerary</h2>
             <ol className="mt-6 space-y-5">
               {content.itinerary.map((entry, index) => (
@@ -158,7 +158,7 @@ export function TourDetails({ tour }: TourDetailsProps) {
         ) : null}
 
         {content.included.length > 0 || content.excluded.length > 0 ? (
-          <section id="included" className="scroll-mt-[var(--header-height)] mt-14 grid gap-10 lg:grid-cols-2">
+          <section id="included" className="mt-14 grid gap-10 lg:grid-cols-2">
             {content.included.length > 0 ? (
               <div>
                 <h2 className="text-4xl">What's included</h2>
@@ -187,7 +187,7 @@ export function TourDetails({ tour }: TourDetailsProps) {
         ) : null}
 
         {content.bring.length > 0 ? (
-          <section id="bring" className="scroll-mt-[var(--header-height)] mt-14 max-w-3xl">
+          <section id="bring" className="mt-14 max-w-3xl">
             <h2 className="text-4xl">What to bring</h2>
             <ul className="mt-4 space-y-2">
               {content.bring.map((item) => (
@@ -220,7 +220,7 @@ export function TourDetails({ tour }: TourDetailsProps) {
         ) : null}
 
         {content.photos.length > 0 ? (
-          <section id="gallery" className="scroll-mt-[var(--header-height)] mt-14">
+          <section id="gallery" className="mt-14">
             <h2 className="text-4xl md:text-5xl">Gallery</h2>
             <div className="mt-6">
               <TourGallery photos={content.photos} tourName={tour.name} />
@@ -229,7 +229,7 @@ export function TourDetails({ tour }: TourDetailsProps) {
         ) : null}
 
         {content.faqs.length > 0 ? (
-          <section id="faqs" className="scroll-mt-[var(--header-height)] mt-14 max-w-3xl">
+          <section id="faqs" className="mt-14 max-w-3xl">
             <h2 className="text-4xl md:text-5xl">Frequently asked questions</h2>
             <div className="mt-4 border-t border-forest/10">
               {content.faqs.map((item) => (

@@ -12,6 +12,8 @@ export const contactSettings = {
   hoursLabel: 'Horario oficial pendiente',
   publicHoursLabel: 'Hours pending',
   publicWhatsappLabel: '+506 8613 0148',
-  instagramLabel: 'Enlace oficial pendiente',
+  instagramHandle: '@morphoadventures_',
+  instagramUrl: 'https://www.instagram.com/morphoadventures_/',
+  instagramLabel: '@morphoadventures_',
   facebookLabel: 'Enlace oficial pendiente',
 } as const

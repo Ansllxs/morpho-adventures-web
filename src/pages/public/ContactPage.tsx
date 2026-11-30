@@ -24,7 +24,7 @@ export function ContactPage() {
         pendingLabel="Official photo pending"
         className="mt-8 aspect-[16/7] min-h-56"
       />
-      <ul id="contact-details" className="mt-6 grid gap-4 md:grid-cols-3">
+      <ul id="contact-details" className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">WhatsApp</h2>
           <WhatsAppLink
@@ -33,6 +33,17 @@ export function ContactPage() {
           >
             {contactSettings.whatsappDisplay}
           </WhatsAppLink>
+        </li>
+        <li className="border border-forest/10 p-5">
+          <h2 className="text-2xl">Instagram</h2>
+          <a
+            href={contactSettings.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex text-sm text-forest no-underline"
+          >
+            {contactSettings.instagramHandle}
+          </a>
         </li>
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">Email</h2>

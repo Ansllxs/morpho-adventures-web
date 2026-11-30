@@ -24,6 +24,19 @@ export function PublicFooter() {
           >
             {contactSettings.whatsappDisplay}
           </WhatsAppLink>
+          <a
+            href={contactSettings.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-fit items-center gap-2 text-sm text-forest no-underline"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-none stroke-current">
+              <rect x="3.5" y="3.5" width="17" height="17" rx="4" strokeWidth="1.6" />
+              <circle cx="12" cy="12" r="4" strokeWidth="1.6" />
+              <circle cx="17.2" cy="6.8" r="0.8" fill="currentColor" stroke="none" />
+            </svg>
+            {contactSettings.instagramHandle}
+          </a>
           <nav aria-label="Footer">
             <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm md:justify-end">
               {publicNavigation
