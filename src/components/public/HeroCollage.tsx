@@ -196,7 +196,7 @@ export function HeroCollage() {
                 decoding="async"
                 loading={eager ? 'eager' : 'lazy'}
                 fetchPriority={photoIndex < 3 ? 'high' : 'auto'}
-                className="h-96 w-full rounded-lg object-cover sm:h-[24rem] lg:h-[clamp(26rem,34vw,30rem)] xl:h-[clamp(30rem,31vw,33.75rem)]"
+                className="h-96 w-full rounded-lg object-cover sm:h-[26rem] lg:h-[clamp(30rem,36vw,34rem)] xl:h-[clamp(35.25rem,calc(100svh-var(--header-height)-8rem),40.5rem)]"
                 style={{ objectPosition: photo.position }}
               />
             </div>
