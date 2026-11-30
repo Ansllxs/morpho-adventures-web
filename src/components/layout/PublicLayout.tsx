@@ -8,7 +8,7 @@ export function PublicLayout() {
   useDocumentLanguage('en')
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       <SkipLink label="Skip to content" />
       <PublicHeader />
       <main id="main-content" tabIndex={-1} className="flex-1">

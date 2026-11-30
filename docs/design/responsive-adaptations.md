@@ -26,8 +26,8 @@ The public content column is `max-w-[1600px]`, centered, with fluid side padding
 
 ## Public site
 
-- **Header.** At 1024px and up: logo, the five links, and “Book on WhatsApp” on one row. Below 1024px those links move into a Menu control. The desktop row is not compressed to keep the phone menu visible.
-- **Home hero.** At 1024px and up the text sits beside the diagonal four-photo collage. The collage column is wider and taller than the text column. The title keeps the three desktop lines at every width and grows at large desktop sizes. Below 1024px the text and collage stack. Below 768px the diagonal strips become a 2×2 grid of the same four photographs, and the previous/next controls are hidden. Dots and Pause/Play stay available.
+- **Header.** At 1024px and up: the full stacked logo, the five links, and “Book on WhatsApp” on one row. The logo is the complete mark, tall enough to stay readable. Below 1024px those links move into a Menu control. The desktop row is not compressed to keep the phone menu visible.
+- **Home hero.** At 1024px and up the text sits beside three tall, rounded photographs. From 640px the same three-across row is used; below that, one photograph fills the width so the crop stays readable. The title keeps the three desktop lines at every width and grows at large desktop sizes. Below 1024px the text and photographs stack. The row advances one photograph at a time with a slow slide. There are no dots and no pause control.
 - **Category row.** The desktop frame shows five cards in one row. That row is used from 1024px. From 768px to 1023px the cards are two per row. Below 768px they are one per row. Cultural Experiences stays an empty photo slot.
 - **“More than tours” and the closing band.** Two columns from 1024px, stacked below that. The lodge photograph is still an empty slot. The closing photograph stays the Arenal forest image.
 - **Catalog.** Two cards per row from 1024px, one column below. Category chips wrap only if the row runs out of room. Search, counts, and the inactive WhatsApp buttons stay in place.
@@ -48,5 +48,5 @@ These choices belong to the approved frames and are not altered for small screen
 - Forest, olive, gold, ivory, and charcoal.
 - Cormorant Garamond for headings and the summary figures. Manrope for body text.
 - English on the public site and Spanish in the panel.
-- Diagonal collage, category order, tour order, prices, and draft status.
+- Photo carousel, category order, tour order, prices, and draft status.
 - Empty photo slots where a frame shows a photograph that is not in `docs/design/fotos-del-mockup.csv`.

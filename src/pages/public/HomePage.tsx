@@ -12,33 +12,38 @@ export function HomePage() {
 
   return (
     <>
-      <Container className="grid items-center gap-12 py-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.1fr)] lg:gap-16 lg:py-20">
+      <div className="xl:h-[calc((100svh-var(--header-height))*2)]">
+      <section className="flex min-h-[calc(100svh-var(--header-height))] items-center xl:sticky xl:top-[var(--header-height)] xl:z-0 xl:h-[calc(100svh-var(--header-height))] xl:min-h-0">
+      <Container className="grid w-full items-center gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[minmax(0,0.43fr)_minmax(0,0.57fr)] lg:gap-10 lg:px-[clamp(2.5rem,3.2vw,4rem)] xl:gap-12 xl:py-6">
         <div>
           <p className="flex items-center gap-3 text-xs tracking-[0.16em] text-forest uppercase">
             <span className="h-px w-8 bg-gold" aria-hidden="true" />
             La Fortuna, Costa Rica
           </p>
-          <h1 className="mt-6 text-[2.65rem] leading-[0.98] sm:text-5xl md:text-6xl xl:text-7xl">
+          <h1 className="mt-4 text-[clamp(2.5rem,6.2vw,3.25rem)] leading-[0.98] lg:mt-5 lg:text-[clamp(3.75rem,4.15vw,4.75rem)]">
             Nature, Adventure
             <br />
             <span className="text-gold italic">& Authentic</span>
             <br />
             Experiences
           </h1>
-          <p className="mt-6 max-w-md text-base leading-relaxed lg:text-lg">
+          <p className="mt-4 max-w-md text-base leading-relaxed lg:mt-5 lg:text-lg">
             Discover the best tours and nature experiences in the heart of Costa Rica.
           </p>
           <Link
             to={publicRoutes.tours}
-            className="mt-8 inline-flex bg-forest px-6 py-3.5 text-base text-ivory no-underline"
+            className="mt-6 inline-flex bg-forest px-6 py-3.5 text-base text-ivory no-underline lg:mt-7"
           >
             Explore Our Tours
           </Link>
         </div>
         <HeroCollage />
       </Container>
+      </section>
+      </div>
 
-      <Container className="pb-16 lg:pb-24">
+      <div className="relative z-10 bg-ivory xl:-mt-[calc(100svh-var(--header-height))]">
+      <Container className="pt-8 pb-16 lg:pb-24 xl:pt-[calc(var(--header-height)+1.25rem)]">
         <p className="flex items-center gap-3 text-xs tracking-[0.16em] text-forest uppercase">
           <span className="h-px w-8 bg-gold" aria-hidden="true" />
           Our tours
@@ -109,6 +114,7 @@ export function HomePage() {
           />
         </div>
       </section>
+      </div>
     </>
   )
 }

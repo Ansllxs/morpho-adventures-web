@@ -11,9 +11,20 @@
   --font-heading: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
 }
 
+:root {
+  --header-height: 4.75rem;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-height: 5.625rem;
+  }
+}
+
 @layer base {
   html {
     background-color: var(--color-ivory);
+    scroll-padding-top: var(--header-height);
   }
 
   body {

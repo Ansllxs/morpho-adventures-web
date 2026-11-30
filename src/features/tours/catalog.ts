@@ -244,16 +244,16 @@ export const heroSlides: HeroSlide[] = [
   {
     id: 'portada-1',
     panels: [
-      { src: frogLeaf, alt: 'Red-eyed tree frog on a leaf', position: '68% 42%' },
-      { src: arenalSunset, alt: 'Arenal volcano at sunset', position: 'center 45%' },
-      { src: rioCeleste, alt: 'Waterfall pouring into turquoise water', position: '78% center' },
-      { src: raftingHero, alt: 'Rafters paddling through a rapid', position: 'center' },
+      { src: frogLeaf, alt: 'Red-eyed tree frog on a leaf', position: 'center 42%' },
+      { src: arenalSunset, alt: 'Arenal volcano at sunset', position: 'center 40%' },
+      { src: rioCeleste, alt: 'Waterfall pouring into turquoise water', position: 'center 45%' },
+      { src: raftingHero, alt: 'Rafters paddling through a rapid', position: 'center 38%' },
     ],
   },
   {
     id: 'portada-2',
     panels: [
-      { src: frogStem, alt: 'Red-eyed tree frog holding a stem', position: 'center' },
+      { src: frogStem, alt: 'Red-eyed tree frog holding a stem', position: '32% center' },
       { src: bridgeHero, alt: 'Hanging bridge through the forest', position: 'center' },
       { src: atvJungleMaleku, alt: 'ATV crossing a muddy track', position: 'center 55%' },
       {

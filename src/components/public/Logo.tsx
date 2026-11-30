@@ -17,7 +17,7 @@ export function Logo({ className, imageClassName, to = publicRoutes.home }: Logo
         alt="Morpho Adventures, tours and concierge, La Fortuna, Costa Rica"
         className={cn(
           'w-auto object-contain object-left',
-          imageClassName ?? 'h-14 md:h-16',
+          imageClassName ?? 'h-40 md:h-44',
         )}
       />
     </Link>
