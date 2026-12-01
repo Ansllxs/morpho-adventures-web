@@ -21,7 +21,10 @@ export function CategoryEditorPage({ mode }: CategoryEditorPageProps) {
   const { slug } = useParams()
   const category = mode === 'edit' ? categories.find((item) => item.slug === slug) : undefined
   const [name, setName] = useState(category?.name ?? '')
-  const [altText, setAltText] = useState('')
+  const [nameEs, setNameEs] = useState(category?.translations?.es?.name ?? '')
+  const [altText, setAltText] = useState(category?.photo?.alt ?? '')
+  const [altTextEs, setAltTextEs] = useState('')
+  const [notice, setNotice] = useState('')
   useDocumentTitle(mode === 'create' ? 'Nueva categoría' : 'Editar categoría')
   const generatedSlug = useMemo(
     () => (mode === 'edit' && category ? category.slug : slugify(name)),
@@ -30,6 +33,9 @@ export function CategoryEditorPage({ mode }: CategoryEditorPageProps) {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setNotice(
+      'Estos cambios se quedan en esta pantalla. Guardar la categoría requiere conectar Supabase. No se ha guardado nada.',
+    )
   }
 
   if (mode === 'edit' && !category) {
@@ -48,16 +54,33 @@ export function CategoryEditorPage({ mode }: CategoryEditorPageProps) {
       <h1 className="text-5xl md:text-6xl">
         {mode === 'create' ? 'Nueva categoría' : 'Editar categoría'}
       </h1>
-      <label className="mt-8 block text-sm" htmlFor="category-name">
+      <p className="mt-3 text-sm leading-relaxed">
+        El slug y la fotografía se comparten. El nombre público se edita en español y en inglés.
+      </p>
+      {notice ? <p className="mt-4 border border-gold/50 px-4 py-3 text-sm">{notice}</p> : null}
+      <h2 className="mt-8 text-2xl text-forest">Español (ES)</h2>
+      <label className="mt-4 block text-sm" htmlFor="category-name-es">
+        Nombre público
+        <input
+          id="category-name-es"
+          value={nameEs}
+          onChange={(event) => setNameEs(event.target.value)}
+          placeholder="Nombre en español"
+          className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+        />
+      </label>
+      <h2 className="mt-8 text-2xl text-forest">Inglés (EN)</h2>
+      <label className="mt-4 block text-sm" htmlFor="category-name">
         Nombre público
         <input
           id="category-name"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Nombre de la categoría"
+          placeholder="Category name"
           className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
         />
       </label>
+      <h2 className="mt-8 text-2xl text-forest">Datos compartidos</h2>
       <label className="mt-5 block text-sm" htmlFor="category-slug">
         Slug
         <input
@@ -74,13 +97,23 @@ export function CategoryEditorPage({ mode }: CategoryEditorPageProps) {
       <button type="button" className="mt-4 border border-forest/20 px-4 py-3 text-sm text-forest">
         Subir foto
       </button>
+      <label className="mt-5 block text-sm" htmlFor="category-alt-es">
+        Texto alternativo (ES)
+        <input
+          id="category-alt-es"
+          value={altTextEs}
+          onChange={(event) => setAltTextEs(event.target.value)}
+          placeholder="Describe la imagen en español"
+          className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+        />
+      </label>
       <label className="mt-5 block text-sm" htmlFor="category-alt">
-        Texto alternativo
+        Texto alternativo (EN)
         <input
           id="category-alt"
           value={altText}
           onChange={(event) => setAltText(event.target.value)}
-          placeholder="Describe la imagen de la categoría"
+          placeholder="Describe the category image"
           className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
         />
       </label>

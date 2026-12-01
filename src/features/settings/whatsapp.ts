@@ -1,32 +1,38 @@
 import { contactSettings } from '@/features/settings/contact'
+import { translate } from '@/i18n/messages'
+import type { AppLanguage } from '@/types/language'
 
 export type TourInquiry = {
   name: string
 }
 
-export function generalBookingMessage() {
-  return contactSettings.generalMessage
+export function generalBookingMessage(language: AppLanguage = 'en') {
+  return translate(language, 'whatsapp.general')
 }
 
-export function tourInquiryMessage(tour: TourInquiry, option?: string) {
-  const selection = option ? `, ${option} option` : ''
-  return `Hello! I'm interested in the ${tour.name} tour${selection}. Could you please provide more information about availability and booking?`
+export function tourInquiryMessage(
+  tour: TourInquiry,
+  option?: string,
+  language: AppLanguage = 'en',
+) {
+  const selection = option ? translate(language, 'whatsapp.option', { option }) : ''
+  return translate(language, 'whatsapp.tour', { name: tour.name, option: selection })
 }
 
-export function accommodationMessage() {
-  return "Hello! I'm interested in finding accommodation in La Fortuna. Could you please help me explore available options?"
+export function accommodationMessage(language: AppLanguage = 'en') {
+  return translate(language, 'whatsapp.accommodation')
 }
 
-export function diningMessage() {
-  return "Hello! I'd like more information about your restaurant recommendations and reservation assistance in La Fortuna."
+export function diningMessage(language: AppLanguage = 'en') {
+  return translate(language, 'whatsapp.dining')
 }
 
-export function itineraryMessage() {
-  return "Hello! I'm planning a trip to Costa Rica and would love your help creating a personalized itinerary. Could you please provide more information?"
+export function itineraryMessage(language: AppLanguage = 'en') {
+  return translate(language, 'whatsapp.itinerary')
 }
 
-export function contactMessage() {
-  return "Hello! I'd like more information about Morpho Adventures and your services."
+export function contactMessage(language: AppLanguage = 'en') {
+  return translate(language, 'whatsapp.contact')
 }
 
 export function whatsappHref(message: string) {

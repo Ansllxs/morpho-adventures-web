@@ -36,7 +36,7 @@ The public content column is `max-w-[1600px]`, centered, with fluid side padding
 ## Administration
 
 - **Sidebar.** From 1024px the forest sidebar is a fixed 240px column and the links are always visible. Below 1024px the same links sit under Menú so the desktop sidebar is not squeezed into a narrow column.
-- **Access and password recovery.** The split screen, with the pending photograph on the left, is the desktop layout from 1024px. Below that, only the form is shown.
+- **Access.** The split screen, with the pending photograph on the left, is the desktop layout from 1024px. Below that, only the password form is shown.
 - **Tour list.** The desktop table is used from 768px. Below 768px each tour is a stacked card with the same fields and actions. Filters stay usable. Eliminar opens the dialog and does not remove the row.
 - **Category list.** Name, count, and actions share one row from 768px and stack below that.
 - **Forms, dialogs, and the editor.** Field order, labels, and the Ficha / Fotos / Publicación sections match the desktop frames at every width. The column is limited to the desktop form width (`max-w-3xl` or `max-w-xl`), not stretched to fill a phone.

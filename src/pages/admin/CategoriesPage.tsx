@@ -26,7 +26,12 @@ export function AdminCategoriesPage() {
               key={category.id}
               className="grid gap-3 border-b border-forest/10 px-4 py-4 last:border-b-0 md:grid-cols-[1fr_auto_auto] md:items-center"
             >
-              <p>{category.name}</p>
+              <p>
+                {category.translations?.es?.name ?? category.name}
+                {category.translations?.es?.name ? (
+                  <span className="mt-1 block text-sm text-charcoal/70">{category.name}</span>
+                ) : null}
+              </p>
               <p className="text-sm">
                 {count} {count === 1 ? 'tour' : 'tours'}
               </p>

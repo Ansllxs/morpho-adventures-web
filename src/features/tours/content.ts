@@ -1,5 +1,8 @@
-import { categoryById, pricingOptionsFor, type Tour } from '@/features/tours/catalog'
+import { categoryById, type Tour } from '@/features/tours/catalog'
+import { categoryLabel, localizedPhoto, localizedPrices, localizedTour } from '@/features/tours/localize'
 import { photosFor } from '@/features/tours/photos'
+import { translate } from '@/i18n/messages'
+import type { AppLanguage } from '@/types/language'
 
 export type QuickFact = {
   label: string
@@ -29,66 +32,73 @@ export function bringItems(tour: Tour) {
   return sentence ? [sentence] : []
 }
 
-export function quickFacts(tour: Tour): QuickFact[] {
+export function quickFacts(tour: Tour, language: AppLanguage = 'en'): QuickFact[] {
   const departures = filledList(tour.departureTimes)
   const facts: QuickFact[] = []
-  if (filled(tour.duration)) facts.push({ label: 'Duration', value: tour.duration!.trim() })
-  if (filled(tour.location)) facts.push({ label: 'Location', value: tour.location!.trim() })
-  if (departures.length > 0) facts.push({ label: 'Departure', value: departures.join(' · ') })
+  const label = (key: Parameters<typeof translate>[1]) => translate(language, key)
+  if (filled(tour.duration)) facts.push({ label: label('facts.duration'), value: tour.duration!.trim() })
+  if (filled(tour.location)) facts.push({ label: label('facts.location'), value: tour.location!.trim() })
+  if (departures.length > 0) facts.push({ label: label('facts.departure'), value: departures.join(' · ') })
   if (filled(tour.schedule) && departures.length === 0) {
-    facts.push({ label: 'Departure', value: tour.schedule!.trim() })
+    facts.push({ label: label('facts.departure'), value: tour.schedule!.trim() })
   }
-  if (filled(tour.difficulty)) facts.push({ label: 'Difficulty', value: tour.difficulty!.trim() })
-  if (filled(tour.minimumAge)) facts.push({ label: 'Minimum age', value: tour.minimumAge!.trim() })
+  if (filled(tour.difficulty)) facts.push({ label: label('facts.difficulty'), value: tour.difficulty!.trim() })
+  if (filled(tour.minimumAge)) facts.push({ label: label('facts.age'), value: tour.minimumAge!.trim() })
   if (filled(tour.minimumGroupSize)) {
-    facts.push({ label: 'Group size', value: tour.minimumGroupSize!.trim() })
+    facts.push({ label: label('facts.group'), value: tour.minimumGroupSize!.trim() })
   }
   if (filled(tour.transportation)) {
-    facts.push({ label: 'Transportation', value: tour.transportation!.trim() })
+    facts.push({ label: label('facts.transportation'), value: tour.transportation!.trim() })
   }
-  if (filled(tour.meals)) facts.push({ label: 'Meals', value: tour.meals!.trim() })
+  if (filled(tour.meals)) facts.push({ label: label('facts.meals'), value: tour.meals!.trim() })
   return facts
 }
 
-export function tourSections(tour: Tour) {
-  const photos = photosFor(tour)
-  const experience = paragraphs(tour.description)
-  const summary = paragraphs(tour.summary)
-  const highlights = filledList(tour.highlights)
-  const itinerary = (tour.itinerary ?? []).filter((entry) => entry.title.trim())
-  const included = filledList(tour.included)
-  const excluded = filledList(tour.excluded)
-  const bring = bringItems(tour)
+export function tourSections(tour: Tour, language: AppLanguage = 'en') {
+  const view = localizedTour(tour, language)
+  const photos = photosFor(view).map((photo) => localizedPhoto(photo, language))
+  const experience = paragraphs(view.description)
+  const summary = paragraphs(view.summary)
+  const highlights = filledList(view.highlights)
+  const itinerary = (view.itinerary ?? []).filter((entry) => entry.title.trim())
+  const included = filledList(view.included)
+  const excluded = filledList(view.excluded)
+  const bring = bringItems(view)
   const requirements = [
-    ...filledList(tour.requirements),
-    ...(filled(tour.minimumAge) ? [`Minimum age: ${tour.minimumAge!.trim()}`] : []),
-    ...(filled(tour.minimumGroupSize)
-      ? [`Minimum group: ${tour.minimumGroupSize!.trim()}`]
+    ...filledList(view.requirements),
+    ...(filled(view.minimumAge)
+      ? [translate(language, 'facts.minimumAge', { value: view.minimumAge!.trim() })]
+      : []),
+    ...(filled(view.minimumGroupSize)
+      ? [translate(language, 'facts.minimumGroup', { value: view.minimumGroupSize!.trim() })]
       : []),
   ]
-  const recommendations = filled(tour.recommendations)
-  const important = filled(tour.important)
-  const faqs = (tour.faqs ?? []).filter((item) => item.question.trim() && item.answer.trim())
+  const recommendations = filled(view.recommendations)
+  const important = filled(view.important)
+  const faqs = (view.faqs ?? []).filter((item) => item.question.trim() && item.answer.trim())
   const narrative = experience.length > 0 ? experience : summary
 
   const links = [
-    narrative.length > 0 || highlights.length > 0 ? { id: 'overview', label: 'Overview' } : null,
-    itinerary.length > 0 ? { id: 'itinerary', label: 'Itinerary' } : null,
-    included.length > 0 || excluded.length > 0
-      ? { id: 'included', label: "What's included" }
+    narrative.length > 0 || highlights.length > 0
+      ? { id: 'overview', label: translate(language, 'detail.overview') }
       : null,
-    bring.length > 0 ? { id: 'bring', label: 'What to bring' } : null,
-    photos.length > 0 ? { id: 'gallery', label: 'Gallery' } : null,
-    faqs.length > 0 ? { id: 'faqs', label: 'FAQs' } : null,
+    itinerary.length > 0 ? { id: 'itinerary', label: translate(language, 'detail.itinerary') } : null,
+    included.length > 0 || excluded.length > 0
+      ? { id: 'included', label: translate(language, 'detail.included') }
+      : null,
+    bring.length > 0 ? { id: 'bring', label: translate(language, 'detail.bring') } : null,
+    photos.length > 0 ? { id: 'gallery', label: translate(language, 'detail.gallery') } : null,
+    faqs.length > 0 ? { id: 'faqs', label: translate(language, 'detail.faqs') } : null,
   ].filter((item): item is { id: string; label: string } => item !== null)
 
   return {
-    category: categoryById(tour.categoryId).name,
-    location: filled(tour.location),
+    tour: view,
+    category: categoryLabel(categoryById(view.categoryId), language),
+    location: filled(view.location),
     photos,
     cover: photos[0],
-    prices: pricingOptionsFor(tour),
-    facts: quickFacts(tour),
+    prices: localizedPrices(view, language),
+    facts: quickFacts(view, language),
     links,
     narrative,
     highlights,

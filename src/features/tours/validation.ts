@@ -17,8 +17,10 @@ export type FaqDraft = {
 
 export type TourDraftInput = {
   name: string
+  nameEs: string
   categoryId: string
   summary: string
+  summaryEs: string
   description: string
   location: string
   priceMode: 'single' | 'double'
@@ -48,9 +50,11 @@ function money(value: string) {
 
 export function validateTourDraft(input: TourDraftInput) {
   const errors: string[] = []
-  if (!input.name.trim()) errors.push('El nombre es obligatorio.')
+  if (!input.nameEs.trim()) errors.push('El nombre en español es obligatorio.')
+  if (!input.name.trim()) errors.push('El nombre en inglés es obligatorio.')
   if (!input.categoryId) errors.push('Selecciona una categoría.')
-  if (!input.summary.trim()) errors.push('La descripción corta es obligatoria.')
+  if (!input.summaryEs.trim()) errors.push('La descripción corta en español es obligatoria.')
+  if (!input.summary.trim()) errors.push('La descripción corta en inglés es obligatoria.')
   if (!money(input.singlePrice)) errors.push('El precio debe ser un número en USD, por ejemplo 86 o 142.12.')
   if (input.priceMode === 'double' && !money(input.doublePrice)) {
     errors.push('El precio doble debe ser un número en USD.')

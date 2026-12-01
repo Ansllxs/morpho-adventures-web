@@ -1,3 +1,5 @@
+import type { TourLocaleFields } from '@/features/tours/locale'
+import { spanishCategories, spanishTours } from '@/features/tours/spanish'
 import arenalSunset from '@/assets/tours/arenal.png'
 import atvJungleMaleku from '@/assets/tours/atv-jungle-maleku.jpg'
 import bridgeHero from '@/assets/tours/bridge-hero.png'
@@ -82,6 +84,9 @@ export type Tour = {
   meals?: string
   faqs?: readonly TourFaq[]
   schedule?: string
+  translations?: {
+    es?: TourLocaleFields
+  }
 }
 
 export type Category = {
@@ -90,9 +95,15 @@ export type Category = {
   slug: string
   homeLabel: string
   photo?: Photo
+  translations?: {
+    es?: {
+      name?: string
+      homeLabel?: string
+    }
+  }
 }
 
-export const categories: Category[] = [
+const categoryRecords: Category[] = [
   {
     id: 'nature',
     name: 'Nature & Wildlife',
@@ -141,6 +152,11 @@ export const categories: Category[] = [
     photo: { src: arenalForest, alt: 'Arenal volcano above the forest', position: 'center 35%' },
   },
 ]
+
+export const categories: Category[] = categoryRecords.map((category) => ({
+  ...category,
+  translations: { es: spanishCategories[category.id] },
+}))
 
 const tourRecords: Omit<Tour, 'id' | 'currency'>[] = [
   {
@@ -287,6 +303,7 @@ export const tours: Tour[] = tourRecords.map((tour) => ({
   ...tour,
   id: tour.slug,
   currency: 'USD',
+  translations: spanishTours[tour.slug] ? { es: spanishTours[tour.slug] } : undefined,
 }))
 
 export type HeroSlide = {
@@ -393,7 +410,7 @@ export function formatTourPrice(price: TourPrice) {
   if (price.mode === 'single') {
     return formatMoney(price.amount)
   }
-  return `${formatMoney(price.single)} single / ${formatMoney(price.double)} double`
+  return `${formatMoney(price.single)} individual / ${formatMoney(price.double)} doble`
 }
 
 export function formatAmount(amount: number) {

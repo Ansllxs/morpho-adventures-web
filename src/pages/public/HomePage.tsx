@@ -5,14 +5,17 @@ import { MediaFrame } from '@/components/public/MediaFrame'
 import { WhatsAppLink } from '@/components/public/WhatsAppLink'
 import { Container } from '@/components/ui/Container'
 import { categories } from '@/features/tours/catalog'
+import { categoryLabel, localizedAlt } from '@/features/tours/localize'
 import bookingLandscape from '@/assets/tours-seleccion/volcan-el-silencio/02.webp'
 import tropicalLodge from '@/assets/accommodation/tropical-lodge-evening.jpg'
 import { publicRoutes } from '@/constants/routes'
 import { generalBookingMessage } from '@/features/settings/whatsapp'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useLanguage } from '@/i18n/useLanguage'
 
 export function HomePage() {
-  useDocumentTitle('Home')
+  const { language, t } = useLanguage()
+  useDocumentTitle(t('titles.home'))
 
 
   return (
@@ -23,23 +26,23 @@ export function HomePage() {
         <div>
           <p className="flex items-center gap-3 text-xs tracking-[0.16em] text-forest uppercase">
             <span className="h-px w-8 bg-gold" aria-hidden="true" />
-            La Fortuna, Costa Rica
+            {t('home.place')}
           </p>
           <h1 className="mt-4 text-[clamp(2.5rem,6.2vw,3.25rem)] leading-[0.98] lg:mt-4 lg:text-[clamp(4.05rem,4.6vw,5.25rem)]">
-            Nature, Adventure
+            {t('home.line1')}
             <br />
-            <span className="text-gold italic">& Authentic</span>
+            <span className="text-gold italic">{t('home.line2')}</span>
             <br />
-            Experiences
+            {t('home.line3')}
           </h1>
           <p className="mt-4 max-w-md text-base leading-relaxed lg:mt-5 lg:text-lg">
-            Discover the best tours and nature experiences in the heart of Costa Rica.
+            {t('home.intro')}
           </p>
           <Link
             to={publicRoutes.tours}
             className="mt-6 inline-flex bg-forest px-6 py-3.5 text-base text-ivory no-underline lg:mt-7"
           >
-            Explore Our Tours
+            {t('cta.exploreTours')}
           </Link>
         </div>
         <HeroCollage />
@@ -51,11 +54,11 @@ export function HomePage() {
       <Container className="pt-8 pb-16 lg:pb-24 md:pt-[calc(var(--header-height)+1.25rem)]">
         <p className="flex items-center gap-3 text-xs tracking-[0.16em] text-forest uppercase">
           <span className="h-px w-8 bg-gold" aria-hidden="true" />
-          Our tours
+          {t('home.toursEyebrow')}
         </p>
-        <h2 className="mt-4 text-4xl md:text-5xl lg:text-6xl">Explore La Fortuna</h2>
+        <h2 className="mt-4 text-4xl md:text-5xl lg:text-6xl">{t('home.toursTitle')}</h2>
         <p className="mt-3 text-base">
-          A curated collection of experiences for every kind of traveler.
+          {t('home.toursText')}
         </p>
         <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
           {categories.map((category) => (
@@ -66,11 +69,11 @@ export function HomePage() {
               >
                 <MediaFrame
                   photo={category.photo}
-                  pendingLabel="Official photo pending"
+                  pendingLabel={t('photo.pending')}
                   className="aspect-[4/5]"
                 />
                 <span className="flex items-end justify-between gap-3 bg-forest px-3 py-3 text-sm leading-snug text-ivory">
-                  {category.homeLabel}
+                  {categoryLabel(category, language, true)}
                   <span aria-hidden="true">→</span>
                 </span>
               </Link>
@@ -85,30 +88,32 @@ export function HomePage() {
         <MediaFrame
           photo={{
             src: tropicalLodge,
-            alt: 'A tropical lodge at dusk, shown as an example of the kind of stay Morpho Adventures can help you find',
+            alt: localizedAlt(
+              'A tropical lodge at dusk, shown as an example of the kind of stay Morpho Adventures can help you find',
+              language,
+            ),
             position: 'center 45%',
           }}
-          pendingLabel="Official photo pending"
+          pendingLabel={t('photo.pending')}
           className="min-h-72 lg:min-h-[28rem]"
         />
         <div>
           <p className="flex items-center gap-3 text-xs tracking-[0.16em] text-forest uppercase">
             <span className="h-px w-8 bg-gold" aria-hidden="true" />
-            Travel planning
+            {t('home.planningEyebrow')}
           </p>
-          <h2 className="mt-4 text-4xl md:text-5xl lg:text-6xl">More Than Tours</h2>
+          <h2 className="mt-4 text-4xl md:text-5xl lg:text-6xl">{t('home.planningTitle')}</h2>
           <p className="mt-4 max-w-md text-lg">
-            From accommodation and dining to an itinerary built around your trip.
+            {t('home.planningText')}
           </p>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-charcoal/75">
-            The photograph is an example of a tropical stay. It is not a Morpho Adventures
-            property.
+            {t('home.planningNote')}
           </p>
           <Link
             to={publicRoutes.travelPlanning}
             className="mt-8 inline-flex border border-forest/20 bg-ivory px-6 py-3.5 text-base text-forest no-underline"
           >
-            Plan Your Trip
+            {t('cta.planTrip')}
           </Link>
         </div>
       </Container>
@@ -118,7 +123,7 @@ export function HomePage() {
       <section className="relative h-[26rem] overflow-hidden text-ivory md:h-[28rem] lg:h-[30rem] xl:h-[32rem]">
         <img
           src={bookingLandscape}
-          alt="Arenal rising over the rainforest under a soft evening sky"
+          alt={localizedAlt('Arenal rising over the rainforest under a soft evening sky', language)}
           className="absolute inset-0 h-full w-full object-cover"
           style={{ objectPosition: '62% 36%' }}
           decoding="async"
@@ -127,16 +132,16 @@ export function HomePage() {
         <div className="relative flex h-full max-w-xl flex-col justify-center pr-8 pl-[max(1.25rem,calc((100vw-1600px)/2+clamp(1.25rem,2.5vw,3.5rem)))] sm:pr-12">
           <p className="flex items-center gap-3 text-xs tracking-[0.18em] text-ivory uppercase">
             <span className="h-px w-8 bg-gold" aria-hidden="true" />
-            Plan your experience
+            {t('home.ctaEyebrow')}
           </p>
           <h2 className="mt-5 max-w-md text-4xl text-ivory md:text-5xl lg:text-6xl">
-            Ready for your next adventure?
+            {t('home.ctaTitle')}
           </h2>
           <p className="mt-4 max-w-md text-base leading-relaxed text-ivory">
-            Let us help you explore the best of Costa Rica with personalized recommendations.
+            {t('home.ctaText')}
           </p>
           <WhatsAppLink
-            message={generalBookingMessage()}
+            message={generalBookingMessage(language)}
             className="mt-7 inline-flex w-fit items-center gap-3 bg-ivory px-5 py-3.5 text-base text-forest no-underline"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-none stroke-current">
@@ -152,7 +157,7 @@ export function HomePage() {
                 d="M9.2 10.2c.2-.5.4-.5.7-.5h.5c.2 0 .4 0 .5.4.2.5.6 1.4.6 1.5.1.1 0 .3-.1.4l-.3.4c-.1.1-.2.3 0 .5.2.3.7 1.1 1.5 1.5.3.2.5.1.6 0l.5-.5c.1-.1.3-.1.5 0 .2.1 1.1.5 1.3.6.2.1.3.2.3.4.1.4-.2 1.2-.7 1.5-.4.3-1 .4-1.7.2-1.5-.4-3.4-1.6-4.5-3.4-.8-1.3-.9-2.3-.7-2.8Z"
               />
             </svg>
-            Book on WhatsApp
+            {t('cta.whatsapp')}
           </WhatsAppLink>
         </div>
       </section>

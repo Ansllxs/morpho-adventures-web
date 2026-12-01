@@ -1,16 +1,18 @@
 import { Container } from '@/components/ui/Container'
-import type { AppLanguage } from '@/types/language'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useLanguage } from '@/i18n/useLanguage'
+import type { AppLanguage } from '@/types/language'
 
 type NotFoundPageProps = {
   language?: AppLanguage
 }
 
-export function NotFoundPage({ language = 'en' }: NotFoundPageProps) {
+export function NotFoundPage({ language }: NotFoundPageProps) {
+  const { t } = useLanguage()
   const copy =
     language === 'es'
       ? { title: 'Página no encontrada', description: 'Esta dirección no forma parte del panel.' }
-      : { title: 'Page not found', description: 'This address is not part of the site.' }
+      : { title: t('notFound.title'), description: t('notFound.text') }
   useDocumentTitle(copy.title)
 
   return (

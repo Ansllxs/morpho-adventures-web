@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { localizedAlt } from '@/features/tours/localize'
+import { useLanguage } from '@/i18n/useLanguage'
 import arenalSunset from '@/assets/tours/arenal.png'
 import atvJungleMaleku from '@/assets/tours/atv-jungle-maleku.jpg'
 import bridgeHero from '@/assets/tours/bridge-hero.png'
@@ -48,6 +50,7 @@ function prefersReducedMotion() {
 }
 
 export function HeroCollage() {
+  const { language, t } = useLanguage()
   const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const offsetRef = useRef(0)
@@ -154,7 +157,7 @@ export function HeroCollage() {
       className="relative min-w-0 touch-pan-y overflow-hidden @container [--hero-gap:0.875rem] [--hero-visible:1] sm:[--hero-visible:3]"
       tabIndex={0}
       aria-roledescription="carousel"
-      aria-label="Costa Rica photographs"
+      aria-label={t('home.carousel')}
       onPointerEnter={(event) => {
         if (event.pointerType === 'mouse') pointerHoldRef.current = true
       }}
@@ -191,7 +194,7 @@ export function HeroCollage() {
             >
               <img
                 src={photo.src}
-                alt={duplicate ? '' : photo.alt}
+                alt={duplicate ? '' : localizedAlt(photo.alt, language)}
                 draggable={false}
                 decoding="async"
                 loading={eager ? 'eager' : 'lazy'}

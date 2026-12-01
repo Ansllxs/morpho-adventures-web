@@ -1,0 +1,12 @@
+project_id = "morpho-adventures"
+
+[db]
+major_version = 15
+
+[auth]
+enable_signup = false
+site_url = "http://localhost:5173"
+
+[auth.email]
+enable_signup = false
+enable_confirmations = true

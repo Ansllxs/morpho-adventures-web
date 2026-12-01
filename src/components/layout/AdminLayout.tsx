@@ -1,13 +1,20 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { adminNavigation } from '@/constants/navigation'
 import { adminRoutes, publicRoutes } from '@/constants/routes'
+import { signOutAdmin } from '@/features/auth/adminSession'
 import { useDocumentLanguage } from '@/hooks/useDocumentLanguage'
 import { cn } from '@/utils/cn'
 
 export function AdminLayout() {
   useDocumentLanguage('es')
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+
+  async function signOut() {
+    await signOutAdmin()
+    navigate(adminRoutes.login)
+  }
 
   return (
     <div className="min-h-screen bg-ivory lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
@@ -55,9 +62,9 @@ export function AdminLayout() {
             <Link to={publicRoutes.home} className="text-ivory/80 no-underline">
               Ver sitio público
             </Link>
-            <Link to={adminRoutes.login} className="text-ivory/80 no-underline">
+            <button type="button" onClick={signOut} className="text-left text-ivory/80">
               Cerrar sesión
-            </Link>
+            </button>
           </div>
         </nav>
       </aside>

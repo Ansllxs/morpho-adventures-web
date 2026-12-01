@@ -8,8 +8,10 @@ import {
   tourBySlug,
   type CategoryId,
   type ItineraryEntry,
+  type Tour,
   type TourFaq,
 } from '@/features/tours/catalog'
+import type { TourLocaleFields } from '@/features/tours/locale'
 import { photosFor } from '@/features/tours/photos'
 import { validateTourDraft } from '@/features/tours/validation'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -25,6 +27,56 @@ type PhotoDraft = {
   id: string
   src: string
   alt: string
+  altEs: string
+}
+
+type SpanishDraft = {
+  name: string
+  summary: string
+  description: string
+  location: string
+  duration: string
+  difficulty: string
+  minimumAge: string
+  minimumGroupSize: string
+  transportation: string
+  meals: string
+  recommendations: string
+  important: string
+  departureTimes: string[]
+  highlights: string[]
+  included: string[]
+  excluded: string[]
+  whatToBring: string[]
+  requirements: string[]
+  itinerary: ItineraryEntry[]
+  faqs: TourFaq[]
+}
+
+function spanishDraft(tour?: Tour): SpanishDraft {
+  const copy: TourLocaleFields = tour?.translations?.es ?? {}
+  return {
+    name: copy.name ?? '',
+    summary: copy.summary ?? '',
+    description: copy.description ?? '',
+    location: copy.location ?? '',
+    duration: copy.duration ?? '',
+    difficulty: copy.difficulty ?? '',
+    minimumAge: copy.minimumAge ?? '',
+    minimumGroupSize: copy.minimumGroupSize ?? '',
+    transportation: copy.transportation ?? '',
+    meals: copy.meals ?? '',
+    recommendations: copy.recommendations ?? '',
+    important: copy.important ?? '',
+    departureTimes: [...(copy.departureTimes ?? [])],
+    highlights: [...(copy.highlights ?? [])],
+    included: [...(copy.included ?? [])],
+    excluded: [...(copy.excluded ?? [])],
+    whatToBring: copy.whatToBring?.length ? [...copy.whatToBring] : copy.bring ? [copy.bring] : [],
+    requirements: [...(copy.requirements ?? [])],
+    itinerary: copy.itinerary ? copy.itinerary.map((entry) => ({ ...entry })) : [],
+    faqs: copy.faqs ? copy.faqs.map((item) => ({ ...item })) : [],
+  }
 }
 
 const sections = [
@@ -107,6 +159,7 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
           id: `${tour.slug}-${index}`,
           src: photo.src,
           alt: photo.alt,
+          altEs: '',
         }))
       : [],
   )
@@ -116,6 +169,11 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
   const [featured, setFeatured] = useState(tour?.featured === true)
   const [errors, setErrors] = useState<string[]>([])
   const [notice, setNotice] = useState('')
+  const [spanish, setSpanish] = useState(() => spanishDraft(tour))
+
+  function setSpanishField<Key extends keyof SpanishDraft>(key: Key, value: SpanishDraft[Key]) {
+    setSpanish((current) => ({ ...current, [key]: value }))
+  }
 
   const title = mode === 'create' ? 'Nuevo tour' : 'Editar tour'
   useDocumentTitle(title)
@@ -129,8 +187,10 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
     event.preventDefault()
     const nextErrors = validateTourDraft({
       name,
+      nameEs: spanish.name,
       categoryId,
       summary,
+      summaryEs: spanish.summary,
       description,
       location,
       priceMode,
@@ -182,8 +242,8 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
       <h1 className="text-5xl md:text-6xl">{title}</h1>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed">
         {mode === 'edit' ? `${tour?.name} · ` : ''}
-        La ficha pública usa estos campos. Completar un campo vacío no inventa datos oficiales: solo
-        se mostrará cuando la agencia lo guarde en Supabase.
+        El precio, las fotografías y la publicación se comparten. Los textos van en español y en
+        inglés. Nada de esto se guarda hasta conectar Supabase.
       </p>
       <div className="mt-6 flex gap-5 overflow-x-auto border-b border-forest/10 text-sm">
         {sections.map(([value, label]) => (
@@ -214,6 +274,12 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-5" noValidate>
         {section === 'general' ? (
           <>
+            <LocaleHeading>Español (ES)</LocaleHeading>
+            <TextField id="tour-name-es" label="Nombre" value={spanish.name} onChange={(value) => setSpanishField('name', value)} />
+            <TextArea id="tour-summary-es" label="Descripción corta" value={spanish.summary} onChange={(value) => setSpanishField('summary', value)} rows={3} />
+            <TextArea id="tour-description-es" label="Descripción completa" value={spanish.description} onChange={(value) => setSpanishField('description', value)} rows={6} />
+            <TextField id="tour-location-es" label="Ubicación" value={spanish.location} onChange={(value) => setSpanishField('location', value)} />
+            <LocaleHeading>Inglés (EN)</LocaleHeading>
             <TextField id="tour-name" label="Nombre" value={name} onChange={setName} />
             <label className="text-sm" htmlFor="tour-slug">
               Slug
@@ -235,7 +301,7 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
                 <option value="">Seleccionar categoría</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
-                    {category.name}
+                    {category.translations?.es?.name ?? category.name}
                   </option>
                 ))}
               </select>
@@ -248,6 +314,8 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
               onChange={setDescription}
               rows={6}
             />
+            <TextField id="tour-location" label="Ubicación" value={location} onChange={setLocation} />
+            <LocaleHeading>Datos compartidos</LocaleHeading>
             <label className="text-sm" htmlFor="price-mode">
               Variantes de precio
               <select
@@ -274,12 +342,27 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
                 onChange={setDoublePrice}
               />
             ) : null}
-            <TextField id="tour-location" label="Ubicación" value={location} onChange={setLocation} />
           </>
         ) : null}
 
         {section === 'detalles' ? (
           <>
+            <LocaleHeading>Español (ES)</LocaleHeading>
+            <TextField id="duration-es" label="Duración" value={spanish.duration} onChange={(value) => setSpanishField('duration', value)} />
+            <FieldList label="Horarios de salida" values={spanish.departureTimes} onChange={(value) => setSpanishField('departureTimes', value)} addLabel="Añadir horario" placeholder="Por ejemplo, 8:00 am" />
+            <TextField id="difficulty-es" label="Dificultad" value={spanish.difficulty} onChange={(value) => setSpanishField('difficulty', value)} />
+            <TextField id="minimum-age-es" label="Edad mínima" value={spanish.minimumAge} onChange={(value) => setSpanishField('minimumAge', value)} />
+            <TextField id="group-size-es" label="Cantidad mínima de personas" value={spanish.minimumGroupSize} onChange={(value) => setSpanishField('minimumGroupSize', value)} />
+            <TextField id="transport-es" label="Transporte" value={spanish.transportation} onChange={(value) => setSpanishField('transportation', value)} />
+            <TextField id="meals-es" label="Alimentación" value={spanish.meals} onChange={(value) => setSpanishField('meals', value)} />
+            <FieldList label="Destacados" values={spanish.highlights} onChange={(value) => setSpanishField('highlights', value)} addLabel="Añadir destacado" placeholder="Un punto de la experiencia" />
+            <FieldList label="Servicios incluidos" values={spanish.included} onChange={(value) => setSpanishField('included', value)} addLabel="Añadir incluido" placeholder="Qué incluye la experiencia" />
+            <FieldList label="Servicios no incluidos" values={spanish.excluded} onChange={(value) => setSpanishField('excluded', value)} addLabel="Añadir no incluido" placeholder="Qué no incluye la experiencia" />
+            <FieldList label="Qué llevar" values={spanish.whatToBring} onChange={(value) => setSpanishField('whatToBring', value)} addLabel="Añadir artículo" placeholder="Equipo o ropa" />
+            <FieldList label="Requisitos" values={spanish.requirements} onChange={(value) => setSpanishField('requirements', value)} addLabel="Añadir requisito" placeholder="Condición para participar" />
+            <TextArea id="recommendations-es" label="Recomendaciones" value={spanish.recommendations} onChange={(value) => setSpanishField('recommendations', value)} rows={3} />
+            <TextArea id="important-es" label="Información importante" value={spanish.important} onChange={(value) => setSpanishField('important', value)} rows={3} />
+            <LocaleHeading>Inglés (EN)</LocaleHeading>
             <TextField id="duration" label="Duración" value={duration} onChange={setDuration} />
             <FieldList
               label="Horarios de salida"
@@ -351,13 +434,24 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
         ) : null}
 
         {section === 'itinerario' ? (
-          <EntryList
-            entries={itinerary}
-            onChange={setItinerary}
-            addLabel="Añadir parada"
-            emptyLabel="Todavía no hay paradas. Añade solo las que la agencia confirme."
-            create={() => ({ id: crypto.randomUUID(), title: '', detail: '' })}
-          />
+          <>
+            <LocaleHeading>Español (ES)</LocaleHeading>
+            <EntryList
+              entries={spanish.itinerary}
+              onChange={(value) => setSpanishField('itinerary', value)}
+              addLabel="Añadir parada"
+              emptyLabel="Todavía no hay paradas en español."
+              create={() => ({ id: crypto.randomUUID(), title: '', detail: '' })}
+            />
+            <LocaleHeading>Inglés (EN)</LocaleHeading>
+            <EntryList
+              entries={itinerary}
+              onChange={setItinerary}
+              addLabel="Añadir parada"
+              emptyLabel="Todavía no hay paradas. Añade solo las que la agencia confirme."
+              create={() => ({ id: crypto.randomUUID(), title: '', detail: '' })}
+            />
+          </>
         ) : null}
 
         {section === 'fotos' ? (
@@ -365,7 +459,12 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
         ) : null}
 
         {section === 'preguntas' ? (
-          <FaqFields faqs={faqs} onChange={setFaqs} />
+          <>
+            <LocaleHeading>Español (ES)</LocaleHeading>
+            <FaqFields faqs={spanish.faqs} onChange={(value) => setSpanishField('faqs', value)} />
+            <LocaleHeading>Inglés (EN)</LocaleHeading>
+            <FaqFields faqs={faqs} onChange={setFaqs} />
+          </>
         ) : null}
 
         {section === 'publicacion' ? (
@@ -413,6 +512,10 @@ export function AdminTourEditorPage({ mode }: AdminTourEditorPageProps) {
       </form>
     </div>
   )
+}
+
+function LocaleHeading({ children }: { children: string }) {
+  return <h2 className="mt-2 text-2xl text-forest">{children}</h2>
 }
 
 function TextField({
@@ -633,6 +736,7 @@ function PhotoFields({
                 id: crypto.randomUUID(),
                 src: URL.createObjectURL(file),
                 alt: file.name,
+                altEs: '',
               })),
             ])
             event.target.value = ''
@@ -646,7 +750,21 @@ function PhotoFields({
             <div className="min-w-0 flex-1">
               <p className="text-sm">{index === 0 ? 'Portada' : `Foto ${index + 1}`}</p>
               <label className="mt-2 block text-sm">
-                Texto alternativo
+                Texto alternativo (ES)
+                <input
+                  value={photo.altEs}
+                  onChange={(event) =>
+                    onChange(
+                      photos.map((item) =>
+                        item.id === photo.id ? { ...item, altEs: event.target.value } : item,
+                      ),
+                    )
+                  }
+                  className="mt-1 w-full border border-forest/15 bg-ivory px-3 py-2"
+                />
+              </label>
+              <label className="mt-2 block text-sm">
+                Texto alternativo (EN)
                 <input
                   value={photo.alt}
                   onChange={(event) =>

@@ -5,30 +5,30 @@ import { closingPhoto } from '@/features/tours/catalog'
 import { contactSettings } from '@/features/settings/contact'
 import { contactMessage } from '@/features/settings/whatsapp'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useLanguage } from '@/i18n/useLanguage'
 
 export function ContactPage() {
-  useDocumentTitle('Contact')
+  const { language, t } = useLanguage()
+  useDocumentTitle(t('titles.contact'))
 
   return (
     <Container className="py-12 md:py-16">
       <p className="flex items-center gap-3 text-xs tracking-[0.16em] text-forest uppercase">
         <span className="h-px w-8 bg-gold" aria-hidden="true" />
-        Contact
+        {t('contact.eyebrow')}
       </p>
-      <h1 className="mt-4 text-5xl md:text-6xl lg:text-7xl">Let’s plan your adventure</h1>
-      <p className="mt-4 max-w-2xl text-lg">
-        Ask about a tour, share your travel dates or tell us how we can help with your trip.
-      </p>
+      <h1 className="mt-4 text-5xl md:text-6xl lg:text-7xl">{t('contact.title')}</h1>
+      <p className="mt-4 max-w-2xl text-lg">{t('contact.intro')}</p>
       <MediaFrame
         photo={closingPhoto}
-        pendingLabel="Official photo pending"
+        pendingLabel={t('photo.pending')}
         className="mt-8 aspect-[16/7] min-h-56"
       />
       <ul id="contact-details" className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">WhatsApp</h2>
           <WhatsAppLink
-            message={contactMessage()}
+            message={contactMessage(language)}
             className="mt-2 inline-flex text-sm text-forest no-underline"
           >
             {contactSettings.whatsappDisplay}
@@ -46,21 +46,21 @@ export function ContactPage() {
           </a>
         </li>
         <li className="border border-forest/10 p-5">
-          <h2 className="text-2xl">Email</h2>
-          <p className="mt-2 text-sm">{contactSettings.publicEmailLabel}</p>
+          <h2 className="text-2xl">{t('contact.email')}</h2>
+          <p className="mt-2 text-sm">{t('contact.emailPending')}</p>
         </li>
         <li className="border border-forest/10 p-5">
-          <h2 className="text-2xl">Location and hours</h2>
+          <h2 className="text-2xl">{t('contact.location')}</h2>
           <p className="mt-2 text-sm">
-            {contactSettings.location} · {contactSettings.publicHoursLabel}
+            {contactSettings.location} · {t('contact.hoursPending')}
           </p>
         </li>
       </ul>
       <WhatsAppLink
-        message={contactMessage()}
+        message={contactMessage(language)}
         className="mt-8 inline-flex bg-forest px-6 py-3.5 text-base text-ivory no-underline"
       >
-        Book on WhatsApp
+        {t('cta.whatsapp')}
       </WhatsAppLink>
     </Container>
   )

@@ -21,7 +21,8 @@ export function AdminToursPage() {
   const visible = useMemo(() => {
     const normalized = query.trim().toLowerCase()
     return tours.filter((tour) => {
-      const matchesQuery = normalized.length === 0 || tour.name.toLowerCase().includes(normalized)
+      const names = [tour.name, tour.translations?.es?.name].filter(Boolean).join(' ').toLowerCase()
+      const matchesQuery = normalized.length === 0 || names.includes(normalized)
       const matchesCategory = categoryId === 'all' || tour.categoryId === categoryId
       const matchesStatus = status !== 'published' && (status === 'all' || tour.status === 'draft')
       return matchesQuery && matchesCategory && matchesStatus
@@ -95,7 +96,12 @@ export function AdminToursPage() {
           <tbody>
             {visible.map((tour) => (
               <tr key={tour.slug} className="border-b border-forest/10">
-                <td className="px-4 py-3">{tour.name}</td>
+                <td className="px-4 py-3">
+                  {tour.translations?.es?.name ?? tour.name}
+                  {tour.translations?.es?.name ? (
+                    <span className="mt-1 block text-xs text-charcoal/70">{tour.name}</span>
+                  ) : null}
+                </td>
                 <td className="px-4 py-3">{categoryById(tour.categoryId).name}</td>
                 <td className="px-4 py-3">{formatTourPrice(tour.price)}</td>
                 <td className="px-4 py-3">Borrador</td>
@@ -121,7 +127,7 @@ export function AdminToursPage() {
       <ul className="mt-6 flex flex-col gap-3 md:hidden">
         {visible.map((tour) => (
           <li key={tour.slug} className="border border-forest/10 p-4 text-sm">
-            <p className="font-heading text-2xl text-forest">{tour.name}</p>
+            <p className="font-heading text-2xl text-forest">{tour.translations?.es?.name ?? tour.name}</p>
             <p className="mt-2">{categoryById(tour.categoryId).name}</p>
             <p className="mt-1">{formatTourPrice(tour.price)}</p>
             <p className="mt-1">Borrador</p>

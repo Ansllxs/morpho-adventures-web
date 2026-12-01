@@ -9,7 +9,6 @@ export const publicRoutes = {
 
 export const adminRoutes = {
   login: '/admin/login',
-  recover: '/admin/recuperar',
   dashboard: '/admin',
   tours: '/admin/tours',
   tourNew: '/admin/tours/new',

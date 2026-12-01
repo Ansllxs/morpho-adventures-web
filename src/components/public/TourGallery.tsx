@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { Photo } from '@/features/tours/catalog'
+import { useLanguage } from '@/i18n/useLanguage'
 
 type TourGalleryProps = {
   photos: Photo[]
@@ -7,6 +8,7 @@ type TourGalleryProps = {
 }
 
 export function TourGallery({ photos, tourName }: TourGalleryProps) {
+  const { t } = useLanguage()
   const [current, setCurrent] = useState(0)
   const [open, setOpen] = useState(false)
   const titleId = useId()
@@ -62,7 +64,9 @@ export function TourGallery({ photos, tourName }: TourGalleryProps) {
                 className="w-full object-cover"
                 style={{ objectPosition: photo.position }}
               />
-              <span className="sr-only">Open {tourName} photograph {index + 1}</span>
+              <span className="sr-only">
+                {t('gallery.open', { name: tourName, index: String(index + 1) })}
+              </span>
             </button>
           </li>
         ))}
@@ -76,7 +80,11 @@ export function TourGallery({ photos, tourName }: TourGalleryProps) {
           aria-labelledby={titleId}
         >
           <p id={titleId} className="sr-only">
-            {tourName} photograph {current + 1} of {photos.length}
+            {t('gallery.dialog', {
+              name: tourName,
+              current: String(current + 1),
+              total: String(photos.length),
+            })}
           </p>
           <button
             ref={closeRef}
@@ -84,7 +92,7 @@ export function TourGallery({ photos, tourName }: TourGalleryProps) {
             className="absolute top-4 right-4 bg-ivory px-4 py-2 text-sm text-forest"
             onClick={() => setOpen(false)}
           >
-            Close
+            {t('gallery.close')}
           </button>
           {photos.length > 1 ? (
             <>
@@ -95,14 +103,14 @@ export function TourGallery({ photos, tourName }: TourGalleryProps) {
                   setCurrent((index) => (index - 1 + photos.length) % photos.length)
                 }
               >
-                Previous
+                {t('gallery.previous')}
               </button>
               <button
                 type="button"
                 className="absolute right-4 bottom-4 bg-ivory px-4 py-2 text-sm text-forest sm:right-auto sm:bottom-auto sm:left-auto"
                 onClick={() => setCurrent((index) => (index + 1) % photos.length)}
               >
-                Next
+                {t('gallery.next')}
               </button>
             </>
           ) : null}
