@@ -70,6 +70,114 @@ export type Database = {
         }
         Relationships: []
       }
+      category_translations: {
+        Row: {
+          category_id: string
+          language: 'en' | 'es'
+          name: string
+          home_label: string
+          description: string | null
+          alt_text: string | null
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      tour_translations: {
+        Row: {
+          tour_id: string
+          language: 'en' | 'es'
+          name: string
+          summary: string
+          description: string | null
+          bring: string | null
+          location: string | null
+          duration: string | null
+          difficulty: string | null
+          minimum_age: string | null
+          minimum_group_size: string | null
+          transportation: string | null
+          meals: string | null
+          recommendations: string | null
+          important: string | null
+          schedule: string | null
+          departure_times: string[]
+          highlights: string[]
+          included: string[]
+          excluded: string[]
+          what_to_bring: string[]
+          requirements: string[]
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      tour_itinerary_items: {
+        Row: {
+          id: string
+          tour_id: string
+          language: 'en' | 'es'
+          sort_order: number
+          title: string
+          detail: string | null
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      tour_pricing: {
+        Row: {
+          id: string
+          tour_id: string
+          code: string
+          amount: number
+          sort_order: number
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      tour_pricing_translations: {
+        Row: {
+          pricing_id: string
+          language: 'en' | 'es'
+          label: string
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      tour_images: {
+        Row: {
+          id: string
+          tour_id: string
+          role: 'cover' | 'gallery'
+          sort_order: number
+          local_source: string | null
+          storage_path: string | null
+          object_position: string | null
+          alt_en: string | null
+          alt_es: string | null
+        }
+        Insert: Record<string, never>
+        Update: {
+          storage_path?: string | null
+        }
+        Relationships: []
+      }
+      tour_faqs: {
+        Row: {
+          id: string
+          tour_id: string
+          language: 'en' | 'es'
+          sort_order: number
+          question: string
+          answer: string
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
       site_settings: {
         Row: {
           id: number

@@ -7,7 +7,7 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 type Gate = 'checking' | 'allowed' | 'denied'
 
 export function RequireAdmin() {
-  const [gate, setGate] = useState<Gate>(isSupabaseConfigured ? 'checking' : 'allowed')
+  const [gate, setGate] = useState<Gate>(isSupabaseConfigured ? 'checking' : 'denied')
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return

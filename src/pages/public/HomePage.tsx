@@ -3,8 +3,9 @@ import { HeroCollage } from '@/components/public/HeroCollage'
 import { StackedSection } from '@/components/public/StackedSection'
 import { MediaFrame } from '@/components/public/MediaFrame'
 import { WhatsAppLink } from '@/components/public/WhatsAppLink'
+import { CatalogNotice } from '@/components/public/CatalogNotice'
 import { Container } from '@/components/ui/Container'
-import { categories } from '@/features/tours/catalog'
+import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import { categoryLabel, localizedAlt } from '@/features/tours/localize'
 import bookingLandscape from '@/assets/tours-seleccion/volcan-el-silencio/02.webp'
 import tropicalLodge from '@/assets/accommodation/tropical-lodge-evening.jpg'
@@ -15,6 +16,7 @@ import { useLanguage } from '@/i18n/useLanguage'
 
 export function HomePage() {
   const { language, t } = useLanguage()
+  const { categories } = usePublicCatalog()
   useDocumentTitle(t('titles.home'))
 
 
@@ -60,26 +62,34 @@ export function HomePage() {
         <p className="mt-3 text-base">
           {t('home.toursText')}
         </p>
-        <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
-          {categories.map((category) => (
-            <li key={category.id}>
-              <Link
-                to={`${publicRoutes.tours}?category=${category.id}`}
-                className="group block no-underline"
-              >
-                <MediaFrame
-                  photo={category.photo}
-                  pendingLabel={t('photo.pending')}
-                  className="aspect-[4/5]"
-                />
-                <span className="flex items-end justify-between gap-3 bg-forest px-3 py-3 text-sm leading-snug text-ivory">
-                  {categoryLabel(category, language, true)}
-                  <span aria-hidden="true">→</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-10">
+          <CatalogNotice>
+            {categories.length === 0 ? (
+              <p className="text-lg">{t('catalog.emptyCategories')}</p>
+            ) : (
+              <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-5">
+                {categories.map((category) => (
+                  <li key={category.id}>
+                    <Link
+                      to={`${publicRoutes.tours}?category=${category.id}`}
+                      className="group block no-underline"
+                    >
+                      <MediaFrame
+                        photo={category.photo}
+                        pendingLabel={t('photo.pending')}
+                        className="aspect-[4/5]"
+                      />
+                      <span className="flex items-end justify-between gap-3 bg-forest px-3 py-3 text-sm leading-snug text-ivory">
+                        {categoryLabel(category, language, true)}
+                        <span aria-hidden="true">→</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CatalogNotice>
+        </div>
       </Container>
       </StackedSection>
 

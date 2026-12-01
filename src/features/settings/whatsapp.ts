@@ -35,7 +35,7 @@ export function contactMessage(language: AppLanguage = 'en') {
   return translate(language, 'whatsapp.contact')
 }
 
-export function whatsappHref(message: string) {
-  const number = contactSettings.whatsappNumber.replace(/\D/g, '')
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
+export function whatsappHref(message: string, number: string = contactSettings.whatsappNumber) {
+  const digits = number.replace(/\D/g, '')
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`
 }

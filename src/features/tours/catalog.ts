@@ -26,6 +26,7 @@ export type CategoryId = 'nature' | 'water' | 'adventure' | 'cultural' | 'full-d
 export type Photo = {
   src: string
   alt: string
+  altEs?: string
   position: string
 }
 

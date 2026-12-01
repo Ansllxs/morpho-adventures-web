@@ -1,35 +1,33 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { CatalogNotice } from '@/components/public/CatalogNotice'
 import { TourCard } from '@/components/public/TourCard'
 import { Container } from '@/components/ui/Container'
-import { categories, publicTours, type CategoryId } from '@/features/tours/catalog'
+import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
+import type { CategoryId } from '@/features/tours/catalog'
 import { categoryLabel, tourSearchText } from '@/features/tours/localize'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLanguage } from '@/i18n/useLanguage'
 import { cn } from '@/utils/cn'
 
-const filters = ['all', ...categories.map((category) => category.id)] as const
-
-function isCategory(value: string | null): value is CategoryId {
-  return categories.some((category) => category.id === value)
-}
-
 export function ToursPage() {
   const { language, t } = useLanguage()
+  const { categories, tours } = usePublicCatalog()
   useDocumentTitle(t('titles.tours'))
   const [params, setParams] = useSearchParams()
   const requested = params.get('category')
-  const active = isCategory(requested) ? requested : 'all'
+  const active = categories.some((category) => category.id === requested) ? (requested as CategoryId) : 'all'
   const [query, setQuery] = useState('')
+  const filters = ['all', ...categories.map((category) => category.id)] as const
 
   const visible = useMemo(() => {
     const normalized = query.trim().toLowerCase()
-    return publicTours().filter((tour) => {
+    return tours.filter((tour) => {
       const matchesCategory = active === 'all' || tour.categoryId === active
       const matchesQuery = normalized.length === 0 || tourSearchText(tour).includes(normalized)
       return matchesCategory && matchesQuery
     })
-  }, [active, query])
+  }, [active, query, tours])
 
   function selectCategory(id: 'all' | CategoryId) {
     if (id === 'all') {
@@ -48,6 +46,7 @@ export function ToursPage() {
       <h1 className="mt-4 max-w-4xl text-5xl md:text-6xl lg:text-7xl">{t('tours.title')}</h1>
       <p className="mt-3 max-w-2xl text-lg">{t('tours.text')}</p>
 
+      <CatalogNotice>
       <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('tours.filters')}>
           {filters.map((filter) => {
@@ -91,7 +90,9 @@ export function ToursPage() {
 
       {visible.length === 0 ? (
         <div className="mt-4 border border-forest/10 px-6 py-12">
-          <p className="text-lg">{t('tours.empty')}</p>
+          <p className="text-lg">
+            {tours.length === 0 ? t('catalog.emptyTours') : t('tours.empty')}
+          </p>
           <button
             type="button"
             className="mt-4 border border-forest/20 px-4 py-2.5 text-sm text-forest"
@@ -112,6 +113,7 @@ export function ToursPage() {
           ))}
         </ul>
       )}
+      </CatalogNotice>
     </Container>
   )
 }

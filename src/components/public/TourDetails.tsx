@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { TourGallery } from '@/components/public/TourGallery'
 import { WhatsAppLink } from '@/components/public/WhatsAppLink'
 import { publicRoutes } from '@/constants/routes'
+import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import { formatMoney, type Tour } from '@/features/tours/catalog'
 import { tourSections } from '@/features/tours/content'
 import { tourInquiryMessage } from '@/features/settings/whatsapp'
@@ -18,7 +19,8 @@ function scrollToSection(id: string) {
 
 export function TourDetails({ tour }: TourDetailsProps) {
   const { language, t } = useLanguage()
-  const content = tourSections(tour, language)
+  const { categories } = usePublicCatalog()
+  const content = tourSections(tour, language, categories)
   const view = content.tour
   const [optionId, setOptionId] = useState<string>()
   const selected = content.prices.find((option) => option.id === optionId)

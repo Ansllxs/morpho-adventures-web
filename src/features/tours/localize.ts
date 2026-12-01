@@ -50,9 +50,40 @@ function overlay(tour: Tour, copy: TourLocaleFields): Tour {
   }
 }
 
+function fillGaps(tour: Tour, copy: TourLocaleFields): Tour {
+  return {
+    ...tour,
+    name: text(tour.name, copy.name) ?? tour.name,
+    summary: text(tour.summary, copy.summary) ?? tour.summary,
+    bring: text(tour.bring, copy.bring) ?? tour.bring,
+    description: text(tour.description, copy.description),
+    location: text(tour.location, copy.location),
+    duration: text(tour.duration, copy.duration),
+    difficulty: text(tour.difficulty, copy.difficulty),
+    minimumAge: text(tour.minimumAge, copy.minimumAge),
+    minimumGroupSize: text(tour.minimumGroupSize, copy.minimumGroupSize),
+    transportation: text(tour.transportation, copy.transportation),
+    meals: text(tour.meals, copy.meals),
+    recommendations: text(tour.recommendations, copy.recommendations),
+    important: text(tour.important, copy.important),
+    schedule: text(tour.schedule, copy.schedule),
+    departureTimes: list(tour.departureTimes, copy.departureTimes),
+    highlights: list(tour.highlights, copy.highlights),
+    included: list(tour.included, copy.included),
+    excluded: list(tour.excluded, copy.excluded),
+    whatToBring: list(tour.whatToBring, copy.whatToBring),
+    requirements: list(tour.requirements, copy.requirements),
+    itinerary: tour.itinerary?.some((entry) => entry.title.trim()) ? tour.itinerary : copy.itinerary,
+    faqs: tour.faqs?.some((item) => item.question.trim() && item.answer.trim())
+      ? tour.faqs
+      : copy.faqs,
+  }
+}
+
 export function localizedTour(tour: Tour, language: AppLanguage) {
-  if (language === 'en' || !tour.translations?.es) return tour
-  return overlay(tour, tour.translations.es)
+  const spanish = tour.translations?.es
+  if (!spanish) return tour
+  return language === 'es' ? overlay(tour, spanish) : fillGaps(tour, spanish)
 }
 
 export function categoryLabel(category: Category, language: AppLanguage, home = false) {
@@ -70,6 +101,7 @@ export function localizedAlt(alt: string, language: AppLanguage) {
 }
 
 export function localizedPhoto(photo: Photo, language: AppLanguage): Photo {
+  if (language === 'es' && photo.altEs?.trim()) return { ...photo, alt: photo.altEs.trim() }
   return { ...photo, alt: localizedAlt(photo.alt, language) }
 }
 

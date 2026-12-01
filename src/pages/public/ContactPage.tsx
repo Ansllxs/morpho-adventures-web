@@ -1,14 +1,15 @@
 import { MediaFrame } from '@/components/public/MediaFrame'
 import { WhatsAppLink } from '@/components/public/WhatsAppLink'
 import { Container } from '@/components/ui/Container'
+import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import { closingPhoto } from '@/features/tours/catalog'
-import { contactSettings } from '@/features/settings/contact'
 import { contactMessage } from '@/features/settings/whatsapp'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLanguage } from '@/i18n/useLanguage'
 
 export function ContactPage() {
   const { language, t } = useLanguage()
+  const { settings } = usePublicCatalog()
   useDocumentTitle(t('titles.contact'))
 
   return (
@@ -31,28 +32,32 @@ export function ContactPage() {
             message={contactMessage(language)}
             className="mt-2 inline-flex text-sm text-forest no-underline"
           >
-            {contactSettings.whatsappDisplay}
+            {settings?.whatsappDisplay}
           </WhatsAppLink>
         </li>
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">Instagram</h2>
-          <a
-            href={contactSettings.instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 inline-flex text-sm text-forest no-underline"
-          >
-            {contactSettings.instagramHandle}
-          </a>
+          {settings?.instagramUrl ? (
+            <a
+              href={settings.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex text-sm text-forest no-underline"
+            >
+              {settings.instagramHandle}
+            </a>
+          ) : (
+            <p className="mt-2 text-sm">{settings?.instagramHandle}</p>
+          )}
         </li>
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">{t('contact.email')}</h2>
-          <p className="mt-2 text-sm">{t('contact.emailPending')}</p>
+          <p className="mt-2 text-sm">{settings?.email || t('contact.emailPending')}</p>
         </li>
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">{t('contact.location')}</h2>
           <p className="mt-2 text-sm">
-            {contactSettings.location} · {t('contact.hoursPending')}
+            {settings?.location} · {settings?.hours || t('contact.hoursPending')}
           </p>
         </li>
       </ul>

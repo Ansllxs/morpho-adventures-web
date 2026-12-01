@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { publicRoutes } from '@/constants/routes'
-import { categoryById, formatMoney, type Tour } from '@/features/tours/catalog'
+import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
+import { formatMoney, type Tour } from '@/features/tours/catalog'
 import { categoryLabel, localizedPhoto, localizedTour } from '@/features/tours/localize'
 import { photosFor } from '@/features/tours/photos'
 import { useLanguage } from '@/i18n/useLanguage'
@@ -11,10 +12,12 @@ type TourCardProps = {
 
 export function TourCard({ tour }: TourCardProps) {
   const { language, t } = useLanguage()
+  const { categories } = usePublicCatalog()
   const view = localizedTour(tour, language)
-  const source = photosFor(tour)[0] ?? tour.photo
+  const source = tour.gallery ? tour.gallery[0] : photosFor(tour)[0] ?? tour.photo
   const photo = source ? localizedPhoto(source, language) : undefined
-  const category = categoryLabel(categoryById(tour.categoryId), language)
+  const categoryRecord = categories.find((item) => item.id === tour.categoryId)
+  const category = categoryRecord ? categoryLabel(categoryRecord, language) : ''
 
   return (
     <article className="flex h-full flex-col border border-forest/10 bg-ivory">
@@ -38,7 +41,7 @@ export function TourCard({ tour }: TourCardProps) {
         <p className="text-[0.6875rem] tracking-[0.14em] text-olive uppercase">{category}</p>
         <h2 className="mt-2 line-clamp-2 min-h-[3.5rem] text-[1.75rem] leading-tight">{view.name}</h2>
         <p className="mt-2 min-h-10 text-sm leading-5 text-forest">
-          {tour.price.mode === 'single' ? (
+          {tour.pricingOptions && tour.pricingOptions.length === 0 ? null : tour.price.mode === 'single' ? (
             formatMoney(tour.price.amount)
           ) : (
             <>

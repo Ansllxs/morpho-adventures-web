@@ -1,15 +1,18 @@
 import { BrowserRouter } from 'react-router'
 import { ScrollManager } from '@/components/layout/ScrollManager'
+import { PublicCatalogProvider } from '@/features/catalog/PublicCatalogProvider'
 import { LanguageProvider } from '@/i18n/LanguageProvider'
 import { AppRoutes } from '@/routes/AppRoutes'
 
 export function App() {
   return (
     <LanguageProvider>
-      <BrowserRouter>
-        <ScrollManager />
-        <AppRoutes />
-      </BrowserRouter>
+      <PublicCatalogProvider>
+        <BrowserRouter>
+          <ScrollManager />
+          <AppRoutes />
+        </BrowserRouter>
+      </PublicCatalogProvider>
     </LanguageProvider>
   )
 }

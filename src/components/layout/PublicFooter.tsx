@@ -4,7 +4,7 @@ import { WhatsAppLink } from '@/components/public/WhatsAppLink'
 import { Container } from '@/components/ui/Container'
 import { publicRoutes } from '@/constants/routes'
 import { publicNavigation } from '@/constants/navigation'
-import { contactSettings } from '@/features/settings/contact'
+import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import { contactMessage } from '@/features/settings/whatsapp'
 import { useLanguage } from '@/i18n/useLanguage'
 import type { MessageKey } from '@/i18n/messages'
@@ -20,6 +20,7 @@ const navLabels: Record<string, MessageKey> = {
 export function PublicFooter() {
   const year = new Date().getFullYear()
   const { language, t } = useLanguage()
+  const { settings } = usePublicCatalog()
 
   return (
     <footer data-stack-cover="true" className="relative z-30 border-t border-forest/10 bg-ivory text-forest">
@@ -29,17 +30,17 @@ export function PublicFooter() {
           className="w-fit"
         />
         <div className="flex flex-col gap-5 md:items-end">
-          <p className="text-sm text-forest">{contactSettings.location}</p>
+          <p className="text-sm text-forest">{settings?.location}</p>
           <WhatsAppLink
             message={contactMessage(language)}
             className="w-fit text-sm text-forest no-underline"
           >
-            {contactSettings.whatsappDisplay}
+            {settings?.whatsappDisplay}
           </WhatsAppLink>
           <a
-            href={contactSettings.instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={settings?.instagramUrl || undefined}
+            target={settings?.instagramUrl ? '_blank' : undefined}
+            rel={settings?.instagramUrl ? 'noopener noreferrer' : undefined}
             className="inline-flex w-fit items-center gap-2 text-sm text-forest no-underline"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-none stroke-current">
@@ -47,7 +48,7 @@ export function PublicFooter() {
               <circle cx="12" cy="12" r="4" strokeWidth="1.6" />
               <circle cx="17.2" cy="6.8" r="0.8" fill="currentColor" stroke="none" />
             </svg>
-            {contactSettings.instagramHandle}
+            {settings?.instagramHandle}
           </a>
           <nav aria-label={t('nav.footer')}>
             <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm md:justify-end">

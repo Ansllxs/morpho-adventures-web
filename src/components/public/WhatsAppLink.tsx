@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import { whatsappHref } from '@/features/settings/whatsapp'
 
 type WhatsAppLinkProps = {
@@ -9,13 +10,20 @@ type WhatsAppLinkProps = {
 }
 
 export function WhatsAppLink({ message, className, children, onClick }: WhatsAppLinkProps) {
+  const { settings } = usePublicCatalog()
+  const href = settings ? whatsappHref(message, settings.whatsappNumber) : undefined
+
   return (
     <a
-      href={whatsappHref(message)}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={href}
+      target={href ? '_blank' : undefined}
+      rel={href ? 'noopener noreferrer' : undefined}
+      aria-disabled={href ? undefined : true}
       className={className}
-      onClick={onClick}
+      onClick={(event) => {
+        if (!href) event.preventDefault()
+        onClick?.()
+      }}
     >
       {children}
     </a>

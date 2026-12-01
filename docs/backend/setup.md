@@ -14,7 +14,7 @@ Esta guía deja listo el proyecto, la base de datos, el almacenamiento y el acce
 
 ## 2. Variables de entorno
 
-Crea un archivo `.env` en la raíz del repositorio. Ese archivo ya está ignorado por Git.
+Crea un archivo `.env.local` en la raíz del repositorio. `.env` y `.env.local` ya están ignorados por Git. `.env.example` se conserva solo con placeholders.
 
 ```bash
 cp .env.example .env
@@ -34,7 +34,7 @@ Usa una sola clave pública: `VITE_SUPABASE_ANON_KEY` o `VITE_SUPABASE_PUBLISHAB
 
 `VITE_ADMIN_EMAIL` es el identificador interno de la única cuenta administradora. El formulario de acceso pide solo la contraseña y Supabase Auth entra con ese correo. No es un secreto: queda dentro del sitio publicado. La contraseña no va en `.env` ni en el código.
 
-Sin estas variables el cliente queda en `null` y el sitio continúa con el catálogo local. El panel de administración también sigue abierto en ese modo. La protección de rutas se activa únicamente cuando Supabase está configurado.
+Sin estas variables el cliente queda en `null` y el sitio público continúa con el catálogo local. El panel de administración queda cerrado: una configuración ausente no concede acceso. Las rutas de gestión solo se abren con una sesión de Supabase cuyo perfil tenga `is_admin`.
 
 ## 3. Aplicar las migraciones
 
@@ -79,7 +79,7 @@ Los archivos originales de `src/assets` no se modifican ni se eliminan.
 
 ## 5. Subir las fotografías
 
-Después de aplicar la semilla, y solo cuando `.env` tenga la URL y la service role key:
+Después de aplicar la semilla, y solo cuando `.env.local` tenga la URL y `SUPABASE_SERVICE_ROLE_KEY` sin prefijo `VITE_`:
 
 ```bash
 node scripts/upload-tour-photos.mjs
@@ -148,6 +148,16 @@ select * from public.profiles;
 
 También puedes publicar un tour de prueba desde una cuenta administradora y confirmar que el visitante ve solo ese slug.
 
-## 9. Qué falta para decir que está conectado
+## 9. Estado verificado del proyecto remoto
+
+El proyecto vinculado es `morpho-adventures` (`pavxctuheuvwmovowktl`). Las cuatro migraciones están aplicadas. El sitio público lee categorías, tours publicados, traducciones, precios, fotografías y `site_settings` con la clave publicable. No usa el catálogo local si esa lectura falla.
+
+El registro público está desactivado. La única cuenta, `angie02alpizar@gmail.com`, tiene `profiles.is_admin = true`. `VITE_ADMIN_EMAIL` vive en `.env.local`. La contraseña no está en el repositorio. El ingreso pide solo la contraseña. Cambiarla se hace en **Configuración → Seguridad** después de entrar.
+
+Las 41 fotografías de tours y las 5 de categorías están en el bucket privado `tour-images`. Los archivos de `src/assets` no se modificaron. Una fotografía de un borrador no obtiene una URL firmada para un visitante. Las de categorías sí, porque su política permite la lectura de esa ruta.
+
+Siete tours no tienen fotografías verificadas: `lake-arenal-kayak`, `tubing`, `rafting-class-iii-iv`, `horseback-riding`, `canopy-rappel`, `coffee-chocolate-tour` y `combo-full-day`. Siguen en borrador, igual que los otros seis.
+
+## 10. Qué falta para decir que está conectado
 
 Hace falta crear el proyecto, completar `.env` —incluida `VITE_ADMIN_EMAIL`—, ejecutar `supabase db push` y entrar con la contraseña del administrador autorizado. Hasta que eso ocurra, las pantallas siguen leyendo el catálogo local y un intento de inicio de sesión no se considera exitoso.
