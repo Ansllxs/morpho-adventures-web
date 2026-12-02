@@ -158,7 +158,7 @@ El registro público está desactivado. La única cuenta, `angie02alpizar@gmail.
 
 Los archivos originales de `src/assets` no se modificaron. El sitio público usa copias WebP de esas fotografías. Una fotografía de tour solo obtiene una dirección firmada cuando el tour es visible. Las de categorías sí, porque su política permite la lectura de esa ruta.
 
-Siete tours no tienen fotografías en Storage: `lake-arenal-kayak`, `tubing`, `rafting-class-iii-iv`, `horseback-riding`, `canopy-rappel`, `coffee-chocolate-tour` y `combo-full-day`. Los trece tours oficiales están visibles.
+Seis tours no tienen fotografías en Storage: `lake-arenal-kayak`, `tubing`, `horseback-riding`, `canopy-rappel`, `coffee-chocolate-tour` y `combo-full-day`. Los trece tours oficiales están visibles. Rafting clase III–IV usa las mismas fotografías de rafting que la clase II–III, en orden inverso.
 
 ## 10. Qué falta para decir que está conectado
 
