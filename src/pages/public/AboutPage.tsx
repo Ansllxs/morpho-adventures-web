@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { MediaFrame } from '@/components/public/MediaFrame'
 import { Container } from '@/components/ui/Container'
 import { publicRoutes } from '@/constants/routes'
+import { owner } from '@/features/media/publicImages'
 import { usePublicPage } from '@/features/seo/usePublicPage'
 import { useLanguage } from '@/i18n/useLanguage'
 
@@ -26,8 +27,18 @@ export function AboutPage() {
       <h1 className="mt-4 text-5xl md:text-6xl lg:text-7xl">{t('about.title')}</h1>
       <p className="mt-4 max-w-2xl text-lg">{t('about.intro')}</p>
       <MediaFrame
+        photo={{
+          src: owner.src,
+          srcSet: owner.srcSet,
+          width: owner.width,
+          height: owner.height,
+          alt: 'Owner of Morpho Adventures',
+          position: 'center',
+        }}
         pendingLabel={t('photo.teamPending')}
-        className="mt-8 min-h-72 md:min-h-96 lg:min-h-[32rem]"
+        className="mt-8 aspect-video h-auto! w-full object-center"
+        sizes="(min-width: 1600px) 1488px, 100vw"
+        priority
       />
       <ul className="mt-6 grid gap-4 md:grid-cols-2">
         <li className="border border-forest/10 p-5">

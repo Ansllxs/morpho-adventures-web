@@ -41,6 +41,8 @@ import forestClose960 from '@/assets/optimized/public/forest-close-960.webp'
 import forestClose1600 from '@/assets/optimized/public/forest-close-1600.webp'
 import booking960 from '@/assets/optimized/public/booking-960.webp'
 import booking1600 from '@/assets/optimized/public/booking-1600.webp'
+import owner960 from '@/assets/optimized/public/owner-960.webp'
+import owner1024 from '@/assets/optimized/public/owner-1024.webp'
 import logoFile from '@/assets/optimized/public/logo-480.webp'
 
 export type PublicImage = {
@@ -80,5 +82,6 @@ export const arenalPanorama = image(arenalPanorama960, 960, arenalPanorama1600, 
 export const lodge = image(lodge960, 960, lodge1600, 1400, 933)
 export const forestClose = image(forestClose960, 960, forestClose1600, 1600, 1067)
 export const booking = image(booking960, 960, booking1600, 1600, 1135)
+export const owner = image(owner960, 960, owner1024, 1024, 576)
 
 export const logo: PublicImage = { src: logoFile, srcSet: `${logoFile} 448w`, width: 448, height: 480 }
