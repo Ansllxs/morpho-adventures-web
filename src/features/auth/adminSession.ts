@@ -122,7 +122,7 @@ export async function changeAdminPassword(currentPassword: string, nextPassword:
 export async function signOutAdmin() {
   if (!supabase) return
   const { error } = await supabase.auth.signOut()
-  if (error) throw error
+  if (error) throw new Error('No se pudo cerrar la sesión. Inténtalo de nuevo.')
 }
 
 export async function currentUserIsAdmin() {

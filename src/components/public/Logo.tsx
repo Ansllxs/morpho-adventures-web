@@ -14,6 +14,8 @@ export function Logo({ className, imageClassName, to = publicRoutes.home }: Logo
     <Link to={to} className={cn('inline-flex shrink-0', className)}>
       <img
         src={lockup}
+        width={709}
+        height={760}
         alt="Morpho Adventures, tours and concierge, La Fortuna, Costa Rica"
         className={cn(
           'w-auto object-contain object-left',

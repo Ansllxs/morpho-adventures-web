@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { PasswordField } from '@/components/admin/PasswordField'
 import { Logo } from '@/components/public/Logo'
@@ -10,6 +10,15 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 export function AdminLoginPage() {
   useDocumentLanguage('es')
   useDocumentTitle('Iniciar sesión')
+  useEffect(() => {
+    let robots = document.head.querySelector('meta[name="robots"]')
+    if (!robots) {
+      robots = document.createElement('meta')
+      robots.setAttribute('name', 'robots')
+      document.head.append(robots)
+    }
+    robots.setAttribute('content', 'noindex,nofollow')
+  }, [])
   const navigate = useNavigate()
   const location = useLocation()
   const expired = (location.state as { reason?: string } | null)?.reason === 'expired'
@@ -51,7 +60,11 @@ export function AdminLoginPage() {
           <Logo />
           <h1 className="mt-8 text-5xl">Iniciar sesión</h1>
           <p className="mt-3 text-sm">Accede al panel de Morpho Adventures.</p>
-          {expired ? <p className="mt-4 text-sm">La sesión expiró. Vuelve a ingresar.</p> : null}
+          {expired ? (
+            <p className="mt-4 text-sm" role="status">
+              La sesión expiró. Vuelve a ingresar.
+            </p>
+          ) : null}
           <PasswordField
             id="admin-password"
             label="Contraseña"

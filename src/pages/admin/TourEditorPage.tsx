@@ -293,7 +293,7 @@ function TourEditor({ mode, slug }: { mode: 'create' | 'edit'; slug?: string }) 
         ))}
       </div>
       {errors.length > 0 ? (
-        <ul className="mt-4 border border-forest/15 px-4 py-3 text-sm">
+        <ul className="mt-4 border border-forest/15 px-4 py-3 text-sm" role="alert">
           {errors.map((error) => (
             <li key={error}>{error}</li>
           ))}

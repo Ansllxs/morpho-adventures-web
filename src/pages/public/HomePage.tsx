@@ -11,13 +11,18 @@ import bookingLandscape from '@/assets/tours-seleccion/volcan-el-silencio/02.web
 import tropicalLodge from '@/assets/accommodation/tropical-lodge-evening.jpg'
 import { publicRoutes } from '@/constants/routes'
 import { generalBookingMessage } from '@/features/settings/whatsapp'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePublicPage } from '@/features/seo/usePublicPage'
 import { useLanguage } from '@/i18n/useLanguage'
 
 export function HomePage() {
   const { language, t } = useLanguage()
   const { categories, settings } = usePublicCatalog()
-  useDocumentTitle(t('titles.home'))
+  usePublicPage({
+    title: t('titles.home'),
+    description: t('meta.description'),
+    path: '/',
+    crumbs: [{ name: t('nav.home'), path: '/' }],
+  })
 
 
   return (

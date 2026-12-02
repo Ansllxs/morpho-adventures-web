@@ -13,6 +13,7 @@ export function LanguageSwitch({ className }: LanguageSwitchProps) {
       <button
         type="button"
         aria-pressed={language === 'en'}
+        aria-label={t('language.english')}
         onClick={() => setLanguage('en')}
         className={language === 'en' ? 'text-forest' : 'text-charcoal/45'}
       >
@@ -24,6 +25,7 @@ export function LanguageSwitch({ className }: LanguageSwitchProps) {
       <button
         type="button"
         aria-pressed={language === 'es'}
+        aria-label={t('language.spanish')}
         onClick={() => setLanguage('es')}
         className={language === 'es' ? 'text-forest' : 'text-charcoal/45'}
       >

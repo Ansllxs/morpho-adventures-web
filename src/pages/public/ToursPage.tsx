@@ -6,14 +6,22 @@ import { Container } from '@/components/ui/Container'
 import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import type { CategoryId } from '@/features/tours/catalog'
 import { categoryLabel, tourSearchText } from '@/features/tours/localize'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePublicPage } from '@/features/seo/usePublicPage'
 import { useLanguage } from '@/i18n/useLanguage'
 import { cn } from '@/utils/cn'
 
 export function ToursPage() {
   const { language, t } = useLanguage()
   const { categories, tours } = usePublicCatalog()
-  useDocumentTitle(t('titles.tours'))
+  usePublicPage({
+    title: t('titles.tours'),
+    description: t('meta.tours'),
+    path: '/tours',
+    crumbs: [
+      { name: t('nav.home'), path: '/' },
+      { name: t('nav.tours'), path: '/tours' },
+    ],
+  })
   const [params, setParams] = useSearchParams()
   const requested = params.get('category')
   const active = categories.some((category) => category.id === requested) ? (requested as CategoryId) : 'all'

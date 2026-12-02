@@ -179,13 +179,11 @@ export function HeroCollage() {
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
-      {photos.slice(0, 3).map((photo) => (
-        <link key={photo.src} rel="preload" as="image" href={photo.src} fetchPriority="high" />
-      ))}
+      <link rel="preload" as="image" href={photos[0]?.src} fetchPriority="high" />
       <div ref={trackRef} className="flex w-max will-change-transform">
         {loop.map((photo, photoIndex) => {
           const duplicate = photoIndex >= photos.length
-          const eager = !duplicate && photoIndex < 6
+          const eager = !duplicate && photoIndex < 2
           return (
             <div
               key={`${photo.alt}-${photoIndex}`}
@@ -198,7 +196,7 @@ export function HeroCollage() {
                 draggable={false}
                 decoding="async"
                 loading={eager ? 'eager' : 'lazy'}
-                fetchPriority={photoIndex < 3 ? 'high' : 'auto'}
+                fetchPriority={photoIndex === 0 ? 'high' : 'auto'}
                 className="h-96 w-full rounded-lg object-cover sm:h-[26rem] lg:h-[clamp(30rem,36vw,34rem)] xl:h-[clamp(35.25rem,calc(100svh-var(--header-height)-8rem),40.5rem)]"
                 style={{ objectPosition: photo.position }}
               />

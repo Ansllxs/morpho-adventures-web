@@ -1,6 +1,5 @@
-import { categoryById, type Category, type Tour } from '@/features/tours/catalog'
+import type { Category, Tour } from '@/features/tours/catalog'
 import { categoryLabel, localizedPhoto, localizedPrices, localizedTour } from '@/features/tours/localize'
-import { photosFor } from '@/features/tours/photos'
 import { translate } from '@/i18n/messages'
 import type { AppLanguage } from '@/types/language'
 
@@ -60,8 +59,8 @@ export function tourSections(
   categories?: readonly Category[],
 ) {
   const view = localizedTour(tour, language)
-  const stored = view.gallery ?? (view.photo ? [view.photo] : undefined)
-  const photos = (stored ?? photosFor(view)).map((photo) => localizedPhoto(photo, language))
+  const stored = view.gallery ?? (view.photo ? [view.photo] : [])
+  const photos = stored.map((photo) => localizedPhoto(photo, language))
   const category = categories?.find((item) => item.id === view.categoryId)
   const experience = paragraphs(view.description)
   const summary = paragraphs(view.summary)
@@ -99,11 +98,7 @@ export function tourSections(
 
   return {
     tour: view,
-    category: category
-      ? categoryLabel(category, language)
-      : categories
-        ? view.categoryId
-        : categoryLabel(categoryById(view.categoryId), language),
+    category: category ? categoryLabel(category, language) : view.categoryId,
     location: filled(view.location),
     photos,
     cover: photos[0],

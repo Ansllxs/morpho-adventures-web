@@ -2,12 +2,20 @@ import { Link } from 'react-router'
 import { MediaFrame } from '@/components/public/MediaFrame'
 import { Container } from '@/components/ui/Container'
 import { publicRoutes } from '@/constants/routes'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePublicPage } from '@/features/seo/usePublicPage'
 import { useLanguage } from '@/i18n/useLanguage'
 
 export function AboutPage() {
   const { t } = useLanguage()
-  useDocumentTitle(t('titles.about'))
+  usePublicPage({
+    title: t('titles.about'),
+    description: t('meta.about'),
+    path: '/about',
+    crumbs: [
+      { name: t('nav.home'), path: '/' },
+      { name: t('nav.about'), path: '/about' },
+    ],
+  })
 
   return (
     <Container className="py-12 md:py-16">

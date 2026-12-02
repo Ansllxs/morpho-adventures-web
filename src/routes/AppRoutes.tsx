@@ -1,14 +1,6 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
-import { RequireAdmin } from '@/components/admin/RequireAdmin'
-import { AdminLayout } from '@/components/layout/AdminLayout'
 import { PublicLayout } from '@/components/layout/PublicLayout'
-import { AdminCategoriesPage } from '@/pages/admin/CategoriesPage'
-import { CategoryEditorPage } from '@/pages/admin/CategoryEditorPage'
-import { AdminDashboardPage } from '@/pages/admin/DashboardPage'
-import { AdminLoginPage } from '@/pages/admin/LoginPage'
-import { AdminSettingsPage } from '@/pages/admin/SettingsPage'
-import { AdminTourEditorPage } from '@/pages/admin/TourEditorPage'
-import { AdminToursPage } from '@/pages/admin/ToursPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { AboutPage } from '@/pages/public/AboutPage'
 import { ContactPage } from '@/pages/public/ContactPage'
@@ -17,8 +9,37 @@ import { TourDetailPage } from '@/pages/public/TourDetailPage'
 import { ToursPage } from '@/pages/public/ToursPage'
 import { TravelPlanningPage } from '@/pages/public/TravelPlanningPage'
 
+const AdminLoginPage = lazy(() =>
+  import('@/pages/admin/LoginPage').then((module) => ({ default: module.AdminLoginPage })),
+)
+const AdminLayout = lazy(() =>
+  import('@/components/layout/AdminLayout').then((module) => ({ default: module.AdminLayout })),
+)
+const RequireAdmin = lazy(() =>
+  import('@/components/admin/RequireAdmin').then((module) => ({ default: module.RequireAdmin })),
+)
+const AdminDashboardPage = lazy(() =>
+  import('@/pages/admin/DashboardPage').then((module) => ({ default: module.AdminDashboardPage })),
+)
+const AdminToursPage = lazy(() =>
+  import('@/pages/admin/ToursPage').then((module) => ({ default: module.AdminToursPage })),
+)
+const AdminTourEditorPage = lazy(() =>
+  import('@/pages/admin/TourEditorPage').then((module) => ({ default: module.AdminTourEditorPage })),
+)
+const AdminCategoriesPage = lazy(() =>
+  import('@/pages/admin/CategoriesPage').then((module) => ({ default: module.AdminCategoriesPage })),
+)
+const CategoryEditorPage = lazy(() =>
+  import('@/pages/admin/CategoryEditorPage').then((module) => ({ default: module.CategoryEditorPage })),
+)
+const AdminSettingsPage = lazy(() =>
+  import('@/pages/admin/SettingsPage').then((module) => ({ default: module.AdminSettingsPage })),
+)
+
 export function AppRoutes() {
   return (
+    <Suspense fallback={<p className="px-5 py-8 text-sm">Cargando…</p>}>
     <Routes>
       <Route path="admin/login" element={<AdminLoginPage />} />
       <Route path="admin" element={<AdminLayout />}>
@@ -44,5 +65,6 @@ export function AppRoutes() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
+    </Suspense>
   )
 }

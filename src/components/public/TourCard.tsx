@@ -1,9 +1,9 @@
 import { Link } from 'react-router'
 import { publicRoutes } from '@/constants/routes'
 import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
-import { formatMoney, type Tour } from '@/features/tours/catalog'
+import type { Tour } from '@/features/tours/catalog'
+import { formatMoney } from '@/features/tours/money'
 import { categoryLabel, localizedPhoto, localizedTour } from '@/features/tours/localize'
-import { photosFor } from '@/features/tours/photos'
 import { useLanguage } from '@/i18n/useLanguage'
 
 type TourCardProps = {
@@ -14,7 +14,7 @@ export function TourCard({ tour }: TourCardProps) {
   const { language, t } = useLanguage()
   const { categories } = usePublicCatalog()
   const view = localizedTour(tour, language)
-  const source = tour.gallery ? tour.gallery[0] : photosFor(tour)[0] ?? tour.photo
+  const source = tour.gallery?.[0] ?? tour.photo
   const photo = source ? localizedPhoto(source, language) : undefined
   const categoryRecord = categories.find((item) => item.id === tour.categoryId)
   const category = categoryRecord ? categoryLabel(categoryRecord, language) : ''

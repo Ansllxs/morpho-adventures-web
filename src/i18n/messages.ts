@@ -3,7 +3,13 @@ import type { AppLanguage } from '@/types/language'
 const en = {
   'meta.description':
     'Morpho Adventures — nature, wildlife, and tailored travel from La Fortuna, Costa Rica.',
+  'meta.tours': 'Published tours and nature experiences from La Fortuna, Costa Rica.',
+  'meta.planning': 'Ask Morpho Adventures for help organizing a trip around tours, lodging and meals.',
+  'meta.about': 'Morpho Adventures helps travelers explore nature and wildlife from La Fortuna, Costa Rica.',
+  'meta.contact': 'Contact Morpho Adventures by WhatsApp or Instagram from La Fortuna, Costa Rica.',
   'language.label': 'Language',
+  'language.english': 'English',
+  'language.spanish': 'Spanish',
   'nav.home': 'Home',
   'nav.tours': 'Tours',
   'nav.planning': 'Travel Planning',
@@ -152,7 +158,13 @@ const en = {
 const es: Record<keyof typeof en, string> = {
   'meta.description':
     'Morpho Adventures — naturaleza, vida silvestre y viajes a medida desde La Fortuna, Costa Rica.',
+  'meta.tours': 'Tours y experiencias de naturaleza publicados desde La Fortuna, Costa Rica.',
+  'meta.planning': 'Pide a Morpho Adventures ayuda para organizar un viaje con tours, hospedaje y comidas.',
+  'meta.about': 'Morpho Adventures acompaña a viajeros que exploran la naturaleza desde La Fortuna, Costa Rica.',
+  'meta.contact': 'Contacta a Morpho Adventures por WhatsApp o Instagram desde La Fortuna, Costa Rica.',
   'language.label': 'Idioma',
+  'language.english': 'Inglés',
+  'language.spanish': 'Español',
   'nav.home': 'Inicio',
   'nav.tours': 'Tours',
   'nav.planning': 'Planificar viaje',

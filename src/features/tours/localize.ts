@@ -1,11 +1,6 @@
 import { translate } from '@/i18n/messages'
-import {
-  pricingOptionsFor,
-  type Category,
-  type Photo,
-  type PricingOption,
-  type Tour,
-} from '@/features/tours/catalog'
+import type { Category, Photo, PricingOption, Tour } from '@/features/tours/catalog'
+import { pricingOptionsFor } from '@/features/tours/money'
 import type { TourLocaleFields } from '@/features/tours/locale'
 import { spanishAlts } from '@/features/tours/spanish'
 import type { AppLanguage } from '@/types/language'

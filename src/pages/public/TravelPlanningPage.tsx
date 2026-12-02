@@ -8,7 +8,7 @@ import {
   itineraryMessage,
 } from '@/features/settings/whatsapp'
 import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePublicPage } from '@/features/seo/usePublicPage'
 import { useLanguage } from '@/i18n/useLanguage'
 import { localizedAlt } from '@/features/tours/localize'
 import type { MessageKey } from '@/i18n/messages'
@@ -44,7 +44,15 @@ const services: {
 export function TravelPlanningPage() {
   const { language, t } = useLanguage()
   const { settings } = usePublicCatalog()
-  useDocumentTitle(t('titles.planning'))
+  usePublicPage({
+    title: t('titles.planning'),
+    description: t('meta.planning'),
+    path: '/travel-planning',
+    crumbs: [
+      { name: t('nav.home'), path: '/' },
+      { name: t('nav.planning'), path: '/travel-planning' },
+    ],
+  })
 
   return (
     <Container className="py-12 md:py-16">
@@ -55,6 +63,7 @@ export function TravelPlanningPage() {
       <h1 className="mt-4 text-5xl md:text-6xl lg:text-7xl">{t('planning.title')}</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed">{t('planning.intro')}</p>
       <MediaFrame
+        priority
         photo={{
           src: tropicalLodge,
           alt: localizedAlt(

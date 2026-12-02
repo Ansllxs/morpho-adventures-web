@@ -2,15 +2,23 @@ import { MediaFrame } from '@/components/public/MediaFrame'
 import { WhatsAppLink } from '@/components/public/WhatsAppLink'
 import { Container } from '@/components/ui/Container'
 import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
-import { closingPhoto } from '@/features/tours/catalog'
+import closingLandscape from '@/assets/tours/portada-4-arenal-y-el-bosque.jpg'
 import { contactMessage } from '@/features/settings/whatsapp'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePublicPage } from '@/features/seo/usePublicPage'
 import { useLanguage } from '@/i18n/useLanguage'
 
 export function ContactPage() {
   const { language, t } = useLanguage()
   const { settings } = usePublicCatalog()
-  useDocumentTitle(t('titles.contact'))
+  usePublicPage({
+    title: t('titles.contact'),
+    description: t('meta.contact'),
+    path: '/contact',
+    crumbs: [
+      { name: t('nav.home'), path: '/' },
+      { name: t('nav.contact'), path: '/contact' },
+    ],
+  })
 
   return (
     <Container className="py-12 md:py-16">
@@ -21,8 +29,13 @@ export function ContactPage() {
       <h1 className="mt-4 text-5xl md:text-6xl lg:text-7xl">{t('contact.title')}</h1>
       <p className="mt-4 max-w-2xl text-lg">{t('contact.intro')}</p>
       <MediaFrame
-        photo={closingPhoto}
+        photo={{
+          src: closingLandscape,
+          alt: 'Arenal volcano above the rainforest',
+          position: 'center 38%',
+        }}
         pendingLabel={t('photo.pending')}
+        priority
         className="mt-8 aspect-[16/7] min-h-56"
       />
       <ul id="contact-details" className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">

@@ -171,7 +171,7 @@ function CategoryForm({ mode, routeSlug }: { mode: 'create' | 'edit'; routeSlug?
         El slug y la fotografía se comparten. El nombre y la descripción se editan en español y en inglés.
       </p>
       {errors.length > 0 ? (
-        <ul className="mt-4 border border-forest/15 px-4 py-3 text-sm">
+        <ul className="mt-4 border border-forest/15 px-4 py-3 text-sm" role="alert">
           {errors.map((item) => (
             <li key={item}>{item}</li>
           ))}

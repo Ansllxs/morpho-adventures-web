@@ -12,7 +12,7 @@ export function CatalogNotice({ children }: { children: ReactNode }) {
 
   if (status === 'error') {
     return (
-      <div className="border border-forest/10 px-6 py-12">
+      <div className="border border-forest/10 px-6 py-12" role="alert">
         <p className="text-lg">{t('catalog.error')}</p>
         <button
           type="button"

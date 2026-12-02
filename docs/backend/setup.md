@@ -34,7 +34,9 @@ Usa una sola clave pública: `VITE_SUPABASE_ANON_KEY` o `VITE_SUPABASE_PUBLISHAB
 
 `VITE_ADMIN_EMAIL` es el identificador interno de la única cuenta administradora. El formulario de acceso pide solo la contraseña y Supabase Auth entra con ese correo. No es un secreto: queda dentro del sitio publicado. La contraseña no va en `.env` ni en el código.
 
-Sin estas variables el cliente queda en `null` y el sitio público continúa con el catálogo local. El panel de administración queda cerrado: una configuración ausente no concede acceso. Las rutas de gestión solo se abren con una sesión de Supabase cuyo perfil tenga `is_admin`.
+Sin estas variables el cliente queda en `null`. El sitio público muestra el aviso de que no pudo cargar las experiencias; ya no usa el catálogo estático como respaldo. El panel de administración queda cerrado: una configuración ausente no concede acceso. Las rutas de gestión solo se abren con una sesión de Supabase cuyo perfil tenga `is_admin`.
+
+`VITE_SITE_URL` y `SITE_URL` se documentan en `docs/deployment/production-checklist.md`. No llevan un dominio inventado.
 
 ## 3. Aplicar las migraciones
 

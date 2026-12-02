@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Outlet } from 'react-router'
 import { PublicFooter } from '@/components/layout/PublicFooter'
 import { PublicHeader } from '@/components/layout/PublicHeader'
@@ -9,10 +8,6 @@ import { useLanguage } from '@/i18n/useLanguage'
 export function PublicLayout() {
   const { language, t } = useLanguage()
   useDocumentLanguage(language)
-
-  useEffect(() => {
-    document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.description'))
-  }, [language, t])
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">

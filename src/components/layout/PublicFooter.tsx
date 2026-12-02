@@ -37,19 +37,22 @@ export function PublicFooter() {
           >
             {settings?.whatsappDisplay}
           </WhatsAppLink>
-          <a
-            href={settings?.instagramUrl || undefined}
-            target={settings?.instagramUrl ? '_blank' : undefined}
-            rel={settings?.instagramUrl ? 'noopener noreferrer' : undefined}
-            className="inline-flex w-fit items-center gap-2 text-sm text-forest no-underline"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-none stroke-current">
-              <rect x="3.5" y="3.5" width="17" height="17" rx="4" strokeWidth="1.6" />
-              <circle cx="12" cy="12" r="4" strokeWidth="1.6" />
-              <circle cx="17.2" cy="6.8" r="0.8" fill="currentColor" stroke="none" />
-            </svg>
-            {settings?.instagramHandle}
-          </a>
+          {settings?.instagramUrl ? (
+            <a
+              href={settings.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit items-center gap-2 text-sm text-forest no-underline"
+            >
+              <InstagramMark />
+              {settings.instagramHandle}
+            </a>
+          ) : (
+            <p className="inline-flex w-fit items-center gap-2 text-sm text-forest">
+              <InstagramMark />
+              {settings?.instagramHandle}
+            </p>
+          )}
           <nav aria-label={t('nav.footer')}>
             <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm md:justify-end">
               {publicNavigation
@@ -69,5 +72,15 @@ export function PublicFooter() {
         <p className="text-xs text-forest/70">© {year} Morpho Adventures</p>
       </Container>
     </footer>
+  )
+}
+
+function InstagramMark() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-none stroke-current">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4" strokeWidth="1.6" />
+      <circle cx="12" cy="12" r="4" strokeWidth="1.6" />
+      <circle cx="17.2" cy="6.8" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
   )
 }

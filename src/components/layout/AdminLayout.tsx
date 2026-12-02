@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { adminNavigation } from '@/constants/navigation'
 import { adminRoutes, publicRoutes } from '@/constants/routes'
@@ -8,12 +8,29 @@ import { cn } from '@/utils/cn'
 
 export function AdminLayout() {
   useDocumentLanguage('es')
+  useEffect(() => {
+    let robots = document.head.querySelector('meta[name="robots"]')
+    if (!robots) {
+      robots = document.createElement('meta')
+      robots.setAttribute('name', 'robots')
+      document.head.append(robots)
+    }
+    robots.setAttribute('content', 'noindex,nofollow')
+  }, [])
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+  const [signOutError, setSignOutError] = useState('')
 
   async function signOut() {
-    await signOutAdmin()
-    navigate(adminRoutes.login)
+    setSignOutError('')
+    try {
+      await signOutAdmin()
+      navigate(adminRoutes.login)
+    } catch (error) {
+      setSignOutError(
+        error instanceof Error ? error.message : 'No se pudo cerrar la sesión. Inténtalo de nuevo.',
+      )
+    }
   }
 
   return (
@@ -65,6 +82,11 @@ export function AdminLayout() {
             <button type="button" onClick={signOut} className="text-left text-ivory/80">
               Cerrar sesión
             </button>
+            {signOutError ? (
+              <p className="text-xs text-ivory" role="alert">
+                {signOutError}
+              </p>
+            ) : null}
           </div>
         </nav>
       </aside>

@@ -1,5 +1,5 @@
 import { Container } from '@/components/ui/Container'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/features/seo/usePageMeta'
 import { useLanguage } from '@/i18n/useLanguage'
 import type { AppLanguage } from '@/types/language'
 
@@ -13,7 +13,12 @@ export function NotFoundPage({ language }: NotFoundPageProps) {
     language === 'es'
       ? { title: 'Página no encontrada', description: 'Esta dirección no forma parte del panel.' }
       : { title: t('notFound.title'), description: t('notFound.text') }
-  useDocumentTitle(copy.title)
+  usePageMeta({
+    title: copy.title,
+    description: copy.description,
+    path: typeof window === 'undefined' ? '/' : window.location.pathname,
+    index: false,
+  })
 
   return (
     <Container className="py-16 md:py-24">
