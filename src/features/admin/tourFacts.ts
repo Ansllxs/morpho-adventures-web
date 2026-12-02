@@ -9,6 +9,13 @@ const difficultyOptions: Choice[] = [
 
 const transportOptions: Choice[] = [
   { id: 'included', es: 'Incluido', en: 'Included', esAliases: ['incluido', 'incluida'], enAliases: ['included'] },
+  {
+    id: 'selected-areas',
+    es: 'Transporte incluido en zonas seleccionadas',
+    en: 'Transport included in selected areas',
+    esAliases: ['transporte incluido en zonas seleccionadas'],
+    enAliases: ['transport included in selected areas', 'transportation included in selected areas'],
+  },
   { id: 'not-included', es: 'No incluido', en: 'Not included', esAliases: ['no incluido', 'no incluida'], enAliases: ['not included'] },
   {
     id: 'extra-cost',
