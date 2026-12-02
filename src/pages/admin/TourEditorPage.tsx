@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { FieldList } from '@/components/admin/FieldList'
 import { PhotoManager, type EditablePhoto } from '@/components/admin/PhotoManager'
-import { adminRoutes, publicRoutes } from '@/constants/routes'
+import { adminRoutes } from '@/constants/routes'
 import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import { adminErrorText } from '@/features/admin/errors'
 import { prepareImage, removeUnreferencedFiles, storagePath, uploadImage } from '@/features/admin/images'
@@ -26,21 +26,6 @@ type AdminTourEditorPageProps = {
   mode: 'create' | 'edit'
 }
 
-type Section = 'general' | 'detalles' | 'itinerario' | 'fotos' | 'preguntas' | 'publicacion'
-
-const sections = [
-  ['general', 'Información general'],
-  ['detalles', 'Detalles de la experiencia'],
-  ['itinerario', 'Itinerario'],
-  ['fotos', 'Fotos'],
-  ['preguntas', 'Preguntas frecuentes'],
-  ['publicacion', 'Publicación'],
-] as const
-
-function isSection(value: string | null): value is Section {
-  return sections.some(([id]) => id === value)
-}
-
 function readNotice(state: unknown) {
   if (!state || typeof state !== 'object' || !('notice' in state)) return ''
   return typeof state.notice === 'string' ? state.notice : ''
@@ -57,20 +42,10 @@ function nextPriceCode(prices: AdminPrice[]) {
   return code
 }
 
-function snapshotOf(input: {
-  slug: string
-  categoryId: string
-  status: string
-  featured: boolean
-  sortOrder: number | null
-  english: AdminCopy
-  spanish: AdminCopy
-  prices: AdminPrice[]
-  photos: EditablePhoto[]
-}) {
+function snapshotOf(input: TourSaveInput, photos: EditablePhoto[]) {
   return JSON.stringify({
     ...input,
-    photos: input.photos.map((photo) => ({
+    photos: photos.map((photo) => ({
       id: photo.id,
       altEn: photo.altEn,
       altEs: photo.altEs,
@@ -91,21 +66,20 @@ function TourEditor({ mode, slug }: { mode: 'create' | 'edit'; slug?: string }) 
   const navigate = useNavigate()
   const location = useLocation()
   const { reload } = usePublicCatalog()
-  const [params, setParams] = useSearchParams()
-  const requested = params.get('seccion')
-  const section: Section = isSection(requested) ? requested : 'general'
+  const [language, setLanguage] = useState<'es' | 'en'>('es')
   const [status, setLoadStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading')
   const [loadError, setLoadError] = useState('')
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
   const [form, setForm] = useState<TourSaveInput>(blankTour)
   const [photos, setPhotos] = useState<EditablePhoto[]>([])
-  const [slugLocked, setSlugLocked] = useState(mode === 'edit')
   const [baseline, setBaseline] = useState('')
   const [errors, setErrors] = useState<string[]>([])
   const [notice, setNotice] = useState(() => readNotice(location.state))
   const [saving, setSaving] = useState(false)
-  const title = mode === 'create' ? 'Nuevo tour' : 'Editar tour'
+  const title = mode === 'create' ? 'Agregar tour' : 'Editar tour'
   useDocumentTitle(title)
+  const copy = language === 'es' ? form.spanish : form.english
+  const copyKey = language === 'es' ? 'spanish' : 'english'
 
   useEffect(() => {
     let active = true
@@ -125,7 +99,7 @@ function TourEditor({ mode, slug }: { mode: 'create' | 'edit'; slug?: string }) 
               id: tour.id,
               slug: tour.slug,
               categoryId: tour.categoryId,
-              status: tour.status,
+              status: 'published' as const,
               featured: tour.featured,
               sortOrder: tour.sortOrder,
               english: tour.english,
@@ -137,7 +111,7 @@ function TourEditor({ mode, slug }: { mode: 'create' | 'edit'; slug?: string }) 
         const editable = initial.photos.map((photo) => ({ ...photo, file: null, progress: null }))
         setForm(initial)
         setPhotos(editable)
-        setBaseline(snapshotOf({ ...initial, photos: editable }))
+        setBaseline(snapshotOf(initial, editable))
         setLoadStatus('ready')
       })
       .catch((error: unknown) => {
@@ -150,46 +124,33 @@ function TourEditor({ mode, slug }: { mode: 'create' | 'edit'; slug?: string }) 
     }
   }, [mode, slug])
 
-  const currentSnapshot = snapshotOf({ ...form, photos })
+  const currentSnapshot = snapshotOf(form, photos)
   useUnsavedChanges(status === 'ready' && !saving && currentSnapshot !== baseline)
 
   function patch(partial: Partial<TourSaveInput>) {
     setForm((current) => ({ ...current, ...partial }))
   }
 
-  function patchCopy(language: 'english' | 'spanish', partial: Partial<AdminCopy>) {
-    setForm((current) => ({ ...current, [language]: { ...current[language], ...partial } }))
-  }
-
-  function changeEnglishName(value: string) {
-    setForm((current) => ({
-      ...current,
-      english: { ...current.english, name: value },
-      slug: slugLocked ? current.slug : slugify(value) || slugify(current.spanish.name) || current.slug,
-    }))
-  }
-
-  function changeSpanishName(value: string) {
-    setForm((current) => ({
-      ...current,
-      spanish: { ...current.spanish, name: value },
-      slug:
-        slugLocked || current.english.name.trim()
-          ? current.slug
-          : slugify(value) || current.slug,
-    }))
+  function patchCopy(partial: Partial<AdminCopy>) {
+    setForm((current) => ({ ...current, [copyKey]: { ...current[copyKey], ...partial } }))
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (saving) return
-    const prices = activePrices(form.prices)
-    const nextSlug = form.slug || `borrador-${crypto.randomUUID().slice(0, 8)}`
-    if (nextSlug !== form.slug) patch({ slug: nextSlug })
+    const prices = activePrices(form.prices).map((price) => ({
+      ...price,
+      labelEs: price.labelEs.trim() || 'Por persona',
+      labelEn: price.labelEn.trim() || 'Per person',
+    }))
+    const nextSlug =
+      mode === 'edit' && form.slug
+        ? form.slug
+        : slugify(form.spanish.name) || slugify(form.english.name)
     const nextErrors = validateTourForm({
       slug: nextSlug,
       categoryId: form.categoryId,
-      status: form.status,
+      status: 'published',
       english: form.english,
       spanish: form.spanish,
       prices,
@@ -208,30 +169,30 @@ function TourEditor({ mode, slug }: { mode: 'create' | 'edit'; slug?: string }) 
           if (photo.storagePath || photo.localSource) ready.push(photo)
           continue
         }
-        setPhotos((current) =>
-          current.map((item) => (item.id === photo.id ? { ...item, progress: 0 } : item)),
-        )
+        setPhotos((current) => current.map((item) => (item.id === photo.id ? { ...item, progress: 0 } : item)))
         const prepared = await prepareImage(photo.file)
         const path = storagePath(`tours/${form.id ?? 'nuevo'}`, prepared.extension)
         await uploadImage(path, prepared, (ratio) => {
-          setPhotos((current) =>
-            current.map((item) => (item.id === photo.id ? { ...item, progress: ratio } : item)),
-          )
+          setPhotos((current) => current.map((item) => (item.id === photo.id ? { ...item, progress: ratio } : item)))
         })
         uploaded.push(path)
         ready.push({ ...photo, storagePath: path, previewUrl: photo.previewUrl })
       }
 
-      const saved = await saveAdminTour({ ...form, slug: nextSlug, prices, photos: ready })
+      const saved = await saveAdminTour({
+        ...form,
+        slug: nextSlug,
+        status: 'published',
+        prices,
+        photos: ready,
+      })
       const editable = ready.map((photo) => ({ ...photo, file: null, progress: null }))
-      const nextForm = { ...form, id: form.id ?? saved.id, slug: nextSlug, prices, photos: ready }
+      const nextForm = { ...form, id: form.id ?? saved.id, slug: nextSlug, status: 'published' as const, prices, photos: ready }
       setForm(nextForm)
       setPhotos(editable)
-      setBaseline(snapshotOf({ ...nextForm, photos: editable }))
+      setBaseline(snapshotOf(nextForm, editable))
       reload({ silent: true })
-      const savedNotice = saved.storageWarning
-        ? `El tour se guardó. ${saved.storageWarning}`
-        : 'El tour se guardó.'
+      const savedNotice = saved.storageWarning ? `El tour se guardó. ${saved.storageWarning}` : 'El tour se guardó y ya está visible en el sitio.'
       setNotice(savedNotice)
       if (saved.id && (mode === 'create' || nextSlug !== slug)) {
         navigate(adminRoutes.tourEdit(nextSlug), { replace: true, state: { notice: savedNotice } })
@@ -259,7 +220,6 @@ function TourEditor({ mode, slug }: { mode: 'create' | 'edit'; slug?: string }) 
     return (
       <div>
         <h1 className="text-5xl">Tour no encontrado</h1>
-        <p className="mt-3 text-sm">Este identificador no está en el catálogo.</p>
         <Link to={adminRoutes.tours} className="mt-6 inline-flex text-forest">
           Volver a tours
         </Link>
@@ -268,29 +228,27 @@ function TourEditor({ mode, slug }: { mode: 'create' | 'edit'; slug?: string }) 
   }
 
   return (
-    <div className="max-w-3xl">
+    <form onSubmit={onSubmit} className="max-w-3xl" noValidate>
       <h1 className="text-5xl md:text-6xl">{title}</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed">
-        {form.english.name || form.spanish.name ? `${form.spanish.name || form.english.name} · ` : ''}
-        El precio, las fotografías y la publicación se comparten. Los textos van en español y en inglés.
-        Un borrador puede guardarse incompleto.
-      </p>
-      <div className="mt-6 flex gap-5 overflow-x-auto border-b border-forest/10 text-sm">
-        {sections.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setParams({ seccion: value })}
-            className={cn(
-              'shrink-0 pb-3',
-              section === value
-                ? 'text-forest underline decoration-gold underline-offset-8'
-                : 'text-charcoal',
-            )}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="mt-6 flex gap-2" role="tablist" aria-label="Idioma del contenido">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={language === 'es'}
+          className={cn('px-4 py-2 text-sm', language === 'es' ? 'bg-forest text-ivory' : 'border border-forest/20 text-forest')}
+          onClick={() => setLanguage('es')}
+        >
+          Español
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={language === 'en'}
+          className={cn('px-4 py-2 text-sm', language === 'en' ? 'bg-forest text-ivory' : 'border border-forest/20 text-forest')}
+          onClick={() => setLanguage('en')}
+        >
+          Inglés
+        </button>
       </div>
       {errors.length > 0 ? (
         <ul className="mt-4 border border-forest/15 px-4 py-3 text-sm" role="alert">
@@ -301,245 +259,144 @@ function TourEditor({ mode, slug }: { mode: 'create' | 'edit'; slug?: string }) 
       ) : null}
       {notice ? <p className="mt-4 border border-gold/50 px-4 py-3 text-sm">{notice}</p> : null}
 
-      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-5" noValidate>
-        {section === 'general' ? (
-          <>
-            <LocaleHeading>Español (ES)</LocaleHeading>
-            <TextField id="tour-name-es" label="Nombre" value={form.spanish.name} onChange={changeSpanishName} />
-            <TextArea id="tour-summary-es" label="Descripción corta" value={form.spanish.summary} onChange={(value) => patchCopy('spanish', { summary: value })} rows={3} />
-            <TextArea id="tour-description-es" label="Descripción completa" value={form.spanish.description} onChange={(value) => patchCopy('spanish', { description: value })} rows={6} />
-            <TextField id="tour-location-es" label="Ubicación" value={form.spanish.location} onChange={(value) => patchCopy('spanish', { location: value })} />
-            <LocaleHeading>Inglés (EN)</LocaleHeading>
-            <TextField id="tour-name" label="Nombre" value={form.english.name} onChange={changeEnglishName} />
-            <label className="text-sm" htmlFor="tour-slug">
-              Slug
-              <input
-                id="tour-slug"
-                value={form.slug}
-                onChange={(event) => {
-                  setSlugLocked(true)
-                  patch({
-                    slug: event.target.value
-                      .normalize('NFD')
-                      .replace(/[\u0300-\u036f]/g, '')
-                      .toLowerCase()
-                      .replace(/[^a-z0-9-]+/g, '-'),
-                  })
-                }}
-                onBlur={() => patch({ slug: slugify(form.slug) })}
-                className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-              />
-            </label>
-            <label className="text-sm" htmlFor="tour-category">
-              Categoría
-              <select
-                id="tour-category"
-                value={form.categoryId}
-                onChange={(event) => patch({ categoryId: event.target.value })}
-                className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-              >
-                <option value="">Seleccionar categoría</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <TextArea id="tour-summary" label="Descripción corta" value={form.english.summary} onChange={(value) => patchCopy('english', { summary: value })} rows={3} />
-            <TextArea id="tour-description" label="Descripción completa" value={form.english.description} onChange={(value) => patchCopy('english', { description: value })} rows={6} />
-            <TextField id="tour-location" label="Ubicación" value={form.english.location} onChange={(value) => patchCopy('english', { location: value })} />
-            <LocaleHeading>Datos compartidos</LocaleHeading>
-            <PriceFields
-              prices={form.prices}
-              onChange={(prices) => patch({ prices })}
-            />
-          </>
-        ) : null}
+      <section className="mt-8">
+        <h2 className="text-3xl">Información general</h2>
+        <div className="mt-4 flex flex-col gap-4">
+          <TextField id="tour-name" label="Nombre del tour" value={copy.name} onChange={(value) => patchCopy({ name: value })} />
+          <label className="text-sm" htmlFor="tour-category">
+            Categoría
+            <select
+              id="tour-category"
+              value={form.categoryId}
+              onChange={(event) => patch({ categoryId: event.target.value })}
+              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+            >
+              <option value="">Seleccionar categoría</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <TextArea id="tour-description" label="Descripción" value={copy.summary} onChange={(value) => patchCopy({ summary: value })} rows={5} />
+          <TextField id="tour-duration" label="Duración" value={copy.duration} onChange={(value) => patchCopy({ duration: value })} />
+          <TextField id="tour-location" label="Ubicación" value={copy.location} onChange={(value) => patchCopy({ location: value })} />
+        </div>
+      </section>
 
-        {section === 'detalles' ? (
-          <>
-            <LocaleHeading>Español (ES)</LocaleHeading>
-            <DetailFields copy={form.spanish} onChange={(partial) => patchCopy('spanish', partial)} suffix="es" />
-            <LocaleHeading>Inglés (EN)</LocaleHeading>
-            <DetailFields copy={form.english} onChange={(partial) => patchCopy('english', partial)} suffix="en" />
-          </>
-        ) : null}
+      <section className="mt-10">
+        <h2 className="text-3xl">Precios</h2>
+        <PriceFields prices={form.prices} onChange={(prices) => patch({ prices })} />
+      </section>
 
-        {section === 'itinerario' ? (
-          <>
-            <LocaleHeading>Español (ES)</LocaleHeading>
-            <EntryList
-              entries={form.spanish.itinerary}
-              onChange={(itinerary) => patchCopy('spanish', { itinerary })}
-              addLabel="Añadir parada"
-              emptyLabel="Todavía no hay paradas en español."
-            />
-            <LocaleHeading>Inglés (EN)</LocaleHeading>
-            <EntryList
-              entries={form.english.itinerary}
-              onChange={(itinerary) => patchCopy('english', { itinerary })}
-              addLabel="Añadir parada"
-              emptyLabel="Todavía no hay paradas. Añade solo las que la agencia confirme."
-            />
-          </>
-        ) : null}
+      <section className="mt-10 flex flex-col gap-4">
+        <h2 className="text-3xl">Detalles del tour</h2>
+        <FieldList
+          label="Servicios incluidos"
+          values={copy.included}
+          onChange={(included) => patchCopy({ included })}
+          addLabel="Agregar incluido"
+          placeholder="Qué incluye el tour"
+        />
+        <TextArea
+          id="tour-recommendations"
+          label="Recomendaciones"
+          value={copy.recommendations}
+          onChange={(value) => patchCopy({ recommendations: value })}
+          rows={3}
+        />
+        <FieldList
+          label="Qué llevar"
+          values={copy.whatToBring}
+          onChange={(whatToBring) => patchCopy({ whatToBring })}
+          addLabel="Agregar"
+          placeholder="Ropa o equipo"
+        />
+      </section>
 
-        {section === 'fotos' ? <PhotoManager photos={photos} onChange={setPhotos} /> : null}
+      <section className="mt-10">
+        <h2 className="text-3xl">Fotografías</h2>
+        <div className="mt-4">
+          <PhotoManager photos={photos} onChange={setPhotos} />
+        </div>
+      </section>
 
-        {section === 'preguntas' ? (
-          <>
-            <LocaleHeading>Español (ES)</LocaleHeading>
-            <FaqFields faqs={form.spanish.faqs} onChange={(faqs) => patchCopy('spanish', { faqs })} />
-            <LocaleHeading>Inglés (EN)</LocaleHeading>
-            <FaqFields faqs={form.english.faqs} onChange={(faqs) => patchCopy('english', { faqs })} />
-          </>
-        ) : null}
+      <details className="mt-10 border border-forest/10 p-4">
+        <summary className="cursor-pointer text-lg text-forest">Información adicional</summary>
+        <div className="mt-4 flex flex-col gap-4">
+          <TextArea id="tour-long-description" label="Descripción ampliada" value={copy.description} onChange={(value) => patchCopy({ description: value })} rows={5} />
+          <FieldList label="Destacados" values={copy.highlights} onChange={(highlights) => patchCopy({ highlights })} addLabel="Agregar" placeholder="Un punto de la experiencia" />
+          <FieldList label="No incluido" values={copy.excluded} onChange={(excluded) => patchCopy({ excluded })} addLabel="Agregar" placeholder="Qué no incluye el tour" />
+          <TextField id="tour-difficulty" label="Dificultad" value={copy.difficulty} onChange={(value) => patchCopy({ difficulty: value })} />
+          <TextField id="tour-age" label="Edad mínima" value={copy.minimumAge} onChange={(value) => patchCopy({ minimumAge: value })} />
+          <TextField id="tour-group" label="Cantidad mínima de personas" value={copy.minimumGroupSize} onChange={(value) => patchCopy({ minimumGroupSize: value })} />
+          <TextField id="tour-transport" label="Transporte" value={copy.transportation} onChange={(value) => patchCopy({ transportation: value })} />
+          <TextField id="tour-meals" label="Alimentación" value={copy.meals} onChange={(value) => patchCopy({ meals: value })} />
+          <TextArea id="tour-important" label="Información importante" value={copy.important} onChange={(value) => patchCopy({ important: value })} rows={3} />
+          <FieldList label="Horarios de salida" values={copy.departureTimes} onChange={(departureTimes) => patchCopy({ departureTimes })} addLabel="Agregar horario" placeholder="Por ejemplo, 8:00 am" />
+          <FieldList label="Requisitos" values={copy.requirements} onChange={(requirements) => patchCopy({ requirements })} addLabel="Agregar" placeholder="Condición para participar" />
+          <EntryList entries={copy.itinerary} onChange={(itinerary) => patchCopy({ itinerary })} />
+          <FaqFields faqs={copy.faqs} onChange={(faqs) => patchCopy({ faqs })} />
+        </div>
+      </details>
 
-        {section === 'publicacion' ? (
-          <>
-            <label className="text-sm" htmlFor="publish-status">
-              Estado
-              <select
-                id="publish-status"
-                value={form.status}
-                onChange={(event) => patch({ status: event.target.value as 'draft' | 'published' })}
-                className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-              >
-                <option value="draft">Borrador</option>
-                <option value="published">Publicado</option>
-              </select>
-            </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={form.featured}
-                onChange={(event) => patch({ featured: event.target.checked })}
-              />
-              Tour destacado
-            </label>
-            {form.slug ? (
-              <Link
-                to={publicRoutes.tour(form.slug)}
-                className="w-fit border border-forest/20 px-4 py-3 text-sm text-forest no-underline"
-              >
-                Vista previa
-              </Link>
-            ) : (
-              <p className="text-sm">Escribe un nombre para generar la vista previa.</p>
-            )}
-            <p className="text-sm leading-relaxed">
-              Publicar exige nombre, descripciones, categoría, un precio válido y portada en los dos
-              idiomas. Un tour publicado aparece en el sitio sin un nuevo despliegue. Un borrador no
-              se muestra, tampoco si alguien abre su enlace.
-            </p>
-          </>
-        ) : null}
-
-        <button
-          type="submit"
-          disabled={saving}
-          className="self-start bg-forest px-4 py-3 text-sm text-ivory disabled:opacity-60"
-        >
-          {saving ? 'Guardando…' : 'Guardar'}
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link to={adminRoutes.tours} className="border border-forest/20 px-4 py-3 text-sm text-forest no-underline">
+          Cancelar
+        </Link>
+        <button type="submit" disabled={saving} className="bg-forest px-4 py-3 text-sm text-ivory disabled:opacity-60">
+          {saving ? 'Guardando…' : 'Guardar tour'}
         </button>
-      </form>
-    </div>
+      </div>
+    </form>
   )
 }
 
 function PriceFields({ prices, onChange }: { prices: AdminPrice[]; onChange: (prices: AdminPrice[]) => void }) {
   return (
-    <fieldset>
-      <legend className="text-sm">Precios en USD</legend>
-      <ul className="mt-3 flex flex-col gap-4">
-        {prices.map((price, index) => (
-          <li key={price.id} className="border border-forest/10 p-4">
+    <div className="mt-4 flex flex-col gap-4">
+      {prices.map((price, index) => (
+        <div key={price.id} className="border border-forest/10 p-4">
+          <TextField
+            id={`price-amount-${price.id}`}
+            label={index === 0 ? 'Precio (USD)' : `Precio adicional ${index} (USD)`}
+            value={price.amount}
+            onChange={(value) => onChange(prices.map((item) => (item.id === price.id ? { ...item, amount: value } : item)))}
+          />
+          <div className="mt-3">
             <TextField
-              id={`price-es-${price.id}`}
-              label="Etiqueta (ES)"
+              id={`price-label-${price.id}`}
+              label="Etiqueta"
               value={price.labelEs}
-              onChange={(value) =>
-                onChange(prices.map((item) => (item.id === price.id ? { ...item, labelEs: value } : item)))
-              }
+              onChange={(value) => onChange(prices.map((item) => (item.id === price.id ? { ...item, labelEs: value, labelEn: item.labelEn || value } : item)))}
             />
-            <div className="mt-3">
-              <TextField
-                id={`price-en-${price.id}`}
-                label="Etiqueta (EN)"
-                value={price.labelEn}
-                onChange={(value) =>
-                  onChange(prices.map((item) => (item.id === price.id ? { ...item, labelEn: value } : item)))
-                }
-              />
-            </div>
-            <div className="mt-3">
-              <TextField
-                id={`price-amount-${price.id}`}
-                label={`Precio ${index + 1} (USD)`}
-                value={price.amount}
-                onChange={(value) =>
-                  onChange(prices.map((item) => (item.id === price.id ? { ...item, amount: value } : item)))
-                }
-              />
-            </div>
-            <button
-              type="button"
-              className="mt-3 text-sm text-forest"
-              onClick={() => onChange(prices.filter((item) => item.id !== price.id))}
-            >
-              Quitar precio
-            </button>
-          </li>
-        ))}
-      </ul>
+          </div>
+          <button type="button" className="mt-3 text-sm text-forest" onClick={() => onChange(prices.filter((item) => item.id !== price.id))}>
+            Quitar precio
+          </button>
+        </div>
+      ))}
       <button
         type="button"
-        className="mt-4 border border-forest/20 px-3 py-2 text-sm text-forest"
+        className="w-fit border border-forest/20 px-3 py-2 text-sm text-forest"
         onClick={() =>
           onChange([
             ...prices,
-            { id: crypto.randomUUID(), code: nextPriceCode(prices), amount: '', labelEn: '', labelEs: '' },
+            {
+              id: crypto.randomUUID(),
+              code: nextPriceCode(prices),
+              amount: '',
+              labelEs: prices.length === 0 ? 'Por persona' : '',
+              labelEn: prices.length === 0 ? 'Per person' : '',
+            },
           ])
         }
       >
-        Añadir precio
+        Agregar precio
       </button>
-    </fieldset>
+    </div>
   )
-}
-
-function DetailFields({
-  copy,
-  onChange,
-  suffix,
-}: {
-  copy: AdminCopy
-  onChange: (partial: Partial<AdminCopy>) => void
-  suffix: string
-}) {
-  return (
-    <>
-      <TextField id={`duration-${suffix}`} label="Duración" value={copy.duration} onChange={(value) => onChange({ duration: value })} />
-      <FieldList label="Horarios de salida" values={copy.departureTimes} onChange={(value) => onChange({ departureTimes: value })} addLabel="Añadir horario" placeholder="Por ejemplo, 8:00 am" />
-      <TextField id={`difficulty-${suffix}`} label="Dificultad" value={copy.difficulty} onChange={(value) => onChange({ difficulty: value })} />
-      <TextField id={`minimum-age-${suffix}`} label="Edad mínima" value={copy.minimumAge} onChange={(value) => onChange({ minimumAge: value })} />
-      <TextField id={`group-size-${suffix}`} label="Cantidad mínima de personas" value={copy.minimumGroupSize} onChange={(value) => onChange({ minimumGroupSize: value })} />
-      <TextField id={`transport-${suffix}`} label="Transporte" value={copy.transportation} onChange={(value) => onChange({ transportation: value })} />
-      <TextField id={`meals-${suffix}`} label="Alimentación" value={copy.meals} onChange={(value) => onChange({ meals: value })} />
-      <FieldList label="Destacados" values={copy.highlights} onChange={(value) => onChange({ highlights: value })} addLabel="Añadir destacado" placeholder="Un punto de la experiencia" />
-      <FieldList label="Servicios incluidos" values={copy.included} onChange={(value) => onChange({ included: value })} addLabel="Añadir incluido" placeholder="Qué incluye la experiencia" />
-      <FieldList label="Servicios no incluidos" values={copy.excluded} onChange={(value) => onChange({ excluded: value })} addLabel="Añadir no incluido" placeholder="Qué no incluye la experiencia" />
-      <FieldList label="Qué llevar" values={copy.whatToBring} onChange={(value) => onChange({ whatToBring: value })} addLabel="Añadir artículo" placeholder="Equipo o ropa" />
-      <FieldList label="Requisitos" values={copy.requirements} onChange={(value) => onChange({ requirements: value })} addLabel="Añadir requisito" placeholder="Condición para participar" />
-      <TextArea id={`recommendations-${suffix}`} label="Recomendaciones" value={copy.recommendations} onChange={(value) => onChange({ recommendations: value })} rows={3} />
-      <TextArea id={`important-${suffix}`} label="Información importante" value={copy.important} onChange={(value) => onChange({ important: value })} rows={3} />
-    </>
-  )
-}
-
-function LocaleHeading({ children }: { children: string }) {
-  return <h2 className="mt-2 text-2xl text-forest">{children}</h2>
 }
 
 function TextField({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (value: string) => void }) {
@@ -560,46 +417,25 @@ function TextArea({ id, label, value, onChange, rows }: { id: string; label: str
   )
 }
 
-function moveItem<T>(items: T[], index: number, direction: -1 | 1) {
-  const next = index + direction
-  if (next < 0 || next >= items.length) return items
-  const copy = [...items]
-  const [item] = copy.splice(index, 1)
-  copy.splice(next, 0, item)
-  return copy
-}
-
-function EntryList({
-  entries,
-  onChange,
-  addLabel,
-  emptyLabel,
-}: {
-  entries: AdminCopy['itinerary']
-  onChange: (entries: AdminCopy['itinerary']) => void
-  addLabel: string
-  emptyLabel: string
-}) {
+function EntryList({ entries, onChange }: { entries: AdminCopy['itinerary']; onChange: (entries: AdminCopy['itinerary']) => void }) {
   return (
     <div>
-      {entries.length === 0 ? <p className="text-sm">{emptyLabel}</p> : null}
-      <ul className="flex flex-col gap-4">
-        {entries.map((entry, index) => (
+      <p className="text-sm">Itinerario</p>
+      <ul className="mt-2 flex flex-col gap-4">
+        {entries.map((entry) => (
           <li key={entry.id} className="border border-forest/10 p-4">
             <TextField id={`stop-title-${entry.id}`} label="Título" value={entry.title} onChange={(value) => onChange(entries.map((item) => (item.id === entry.id ? { ...item, title: value } : item)))} />
             <div className="mt-3">
               <TextArea id={`stop-detail-${entry.id}`} label="Detalle" value={entry.detail} rows={3} onChange={(value) => onChange(entries.map((item) => (item.id === entry.id ? { ...item, detail: value } : item)))} />
             </div>
-            <div className="mt-3 flex gap-3 text-sm">
-              <button type="button" onClick={() => onChange(moveItem(entries, index, -1))}>Subir</button>
-              <button type="button" onClick={() => onChange(moveItem(entries, index, 1))}>Bajar</button>
-              <button type="button" onClick={() => onChange(entries.filter((item) => item.id !== entry.id))}>Quitar</button>
-            </div>
+            <button type="button" className="mt-3 text-sm text-forest" onClick={() => onChange(entries.filter((item) => item.id !== entry.id))}>
+              Quitar
+            </button>
           </li>
         ))}
       </ul>
       <button type="button" className="mt-4 border border-forest/20 px-3 py-2 text-sm text-forest" onClick={() => onChange([...entries, { id: crypto.randomUUID(), title: '', detail: '' }])}>
-        {addLabel}
+        Agregar parada
       </button>
     </div>
   )
@@ -608,24 +444,22 @@ function EntryList({
 function FaqFields({ faqs, onChange }: { faqs: AdminCopy['faqs']; onChange: (faqs: AdminCopy['faqs']) => void }) {
   return (
     <div>
-      {faqs.length === 0 ? <p className="text-sm">No hay preguntas. Cada tour tiene las suyas; no se comparte una lista fija.</p> : null}
-      <ul className="flex flex-col gap-4">
-        {faqs.map((item, index) => (
+      <p className="text-sm">Preguntas frecuentes</p>
+      <ul className="mt-2 flex flex-col gap-4">
+        {faqs.map((item) => (
           <li key={item.id} className="border border-forest/10 p-4">
             <TextField id={`faq-q-${item.id}`} label="Pregunta" value={item.question} onChange={(value) => onChange(faqs.map((faq) => (faq.id === item.id ? { ...faq, question: value } : faq)))} />
             <div className="mt-3">
               <TextArea id={`faq-a-${item.id}`} label="Respuesta" value={item.answer} rows={3} onChange={(value) => onChange(faqs.map((faq) => (faq.id === item.id ? { ...faq, answer: value } : faq)))} />
             </div>
-            <div className="mt-3 flex gap-3 text-sm">
-              <button type="button" onClick={() => onChange(moveItem(faqs, index, -1))}>Subir</button>
-              <button type="button" onClick={() => onChange(moveItem(faqs, index, 1))}>Bajar</button>
-              <button type="button" onClick={() => onChange(faqs.filter((faq) => faq.id !== item.id))}>Quitar</button>
-            </div>
+            <button type="button" className="mt-3 text-sm text-forest" onClick={() => onChange(faqs.filter((faq) => faq.id !== item.id))}>
+              Quitar
+            </button>
           </li>
         ))}
       </ul>
       <button type="button" className="mt-4 border border-forest/20 px-3 py-2 text-sm text-forest" onClick={() => onChange([...faqs, { id: crypto.randomUUID(), question: '', answer: '' }])}>
-        Añadir pregunta
+        Agregar pregunta
       </button>
     </div>
   )

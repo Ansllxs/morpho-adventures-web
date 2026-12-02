@@ -2,10 +2,6 @@ import { contactSettings } from '@/features/settings/contact'
 import { translate, type MessageKey } from '@/i18n/messages'
 import type { AppLanguage } from '@/types/language'
 
-export type TourInquiry = {
-  name: string
-}
-
 export const whatsappTemplateKeys = [
   'general',
   'tour',
@@ -62,58 +58,8 @@ export function parseWhatsAppTemplates(value: unknown): WhatsAppTemplates | null
   return found ? templates : null
 }
 
-function text(
-  templates: WhatsAppTemplates | null | undefined,
-  key: WhatsAppTemplateKey,
-  language: AppLanguage,
-  values?: Record<string, string>,
-) {
-  const stored = templates?.[key]?.[language]?.trim()
-  const pattern = stored || translate(language, templateMessages[key])
-  if (!values) return pattern
-  return Object.entries(values).reduce(
-    (message, [name, value]) => message.replaceAll(`{${name}}`, value),
-    pattern,
-  )
-}
-
-export function generalBookingMessage(
-  language: AppLanguage = 'en',
-  templates?: WhatsAppTemplates | null,
-) {
-  return text(templates, 'general', language)
-}
-
-export function tourInquiryMessage(
-  tour: TourInquiry,
-  option?: string,
-  language: AppLanguage = 'en',
-  templates?: WhatsAppTemplates | null,
-) {
-  const selection = option ? text(templates, 'option', language, { option }) : ''
-  return text(templates, 'tour', language, { name: tour.name, option: selection })
-}
-
-export function accommodationMessage(
-  language: AppLanguage = 'en',
-  templates?: WhatsAppTemplates | null,
-) {
-  return text(templates, 'accommodation', language)
-}
-
-export function diningMessage(language: AppLanguage = 'en', templates?: WhatsAppTemplates | null) {
-  return text(templates, 'dining', language)
-}
-
-export function itineraryMessage(
-  language: AppLanguage = 'en',
-  templates?: WhatsAppTemplates | null,
-) {
-  return text(templates, 'itinerary', language)
-}
-
-export function contactMessage(language: AppLanguage = 'en', templates?: WhatsAppTemplates | null) {
-  return text(templates, 'contact', language)
+export function whatsappMessage(language: AppLanguage = 'en') {
+  return translate(language, 'whatsapp.general')
 }
 
 export function whatsappHref(message: string, number: string = contactSettings.whatsappNumber) {

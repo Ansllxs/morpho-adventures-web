@@ -101,10 +101,12 @@ export function localizedPhoto(photo: Photo, language: AppLanguage): Photo {
 }
 
 export function localizedPrices(tour: Tour, language: AppLanguage): PricingOption[] {
-  return pricingOptionsFor(tour).map((option) => ({
-    ...option,
-    label: priceLabel(option, language),
-  }))
+  return pricingOptionsFor(tour)
+    .filter((option) => option.amount > 0)
+    .map((option) => ({
+      ...option,
+      label: priceLabel(option, language),
+    }))
 }
 
 function priceLabel(option: PricingOption, language: AppLanguage) {

@@ -11,15 +11,6 @@ export function FieldList({ label, values, onChange, addLabel, placeholder }: Fi
     onChange(values.map((item, itemIndex) => (itemIndex === index ? value : item)))
   }
 
-  function move(index: number, direction: -1 | 1) {
-    const next = index + direction
-    if (next < 0 || next >= values.length) return
-    const copy = [...values]
-    const [item] = copy.splice(index, 1)
-    copy.splice(next, 0, item)
-    onChange(copy)
-  }
-
   return (
     <fieldset>
       <legend className="text-sm">{label}</legend>
@@ -32,12 +23,6 @@ export function FieldList({ label, values, onChange, addLabel, placeholder }: Fi
               onChange={(event) => update(index, event.target.value)}
               className="min-w-0 flex-1 border border-forest/15 bg-ivory px-3 py-3 text-sm"
             />
-            <button type="button" className="px-2 text-sm text-forest" onClick={() => move(index, -1)}>
-              ↑
-            </button>
-            <button type="button" className="px-2 text-sm text-forest" onClick={() => move(index, 1)}>
-              ↓
-            </button>
             <button
               type="button"
               className="px-2 text-sm text-forest"

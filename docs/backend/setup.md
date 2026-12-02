@@ -75,7 +75,7 @@ La semilla copia solo información ya verificada:
 - Las fotografías que hoy muestra cada ficha, guardadas como ruta local.
 - WhatsApp `+506 8613 0148`, Instagram `@morphoadventures_` y ubicación `La Fortuna, Costa Rica`.
 
-Todos los tours quedan en estado `draft`. No se publican automáticamente. El correo, el horario y Facebook quedan vacíos porque no hay un dato oficial. La duración, el itinerario, los servicios y las preguntas frecuentes también quedan vacíos cuando el catálogo local no los tiene.
+La semilla inserta los tours como borrador. La migración posterior deja público cada tour que tiene categoría. El correo, el horario y Facebook quedan vacíos porque no hay un dato oficial.
 
 Los archivos originales de `src/assets` no se modifican ni se eliminan.
 
@@ -148,17 +148,17 @@ select * from public.profiles;
 -- desde el cliente, no con la service role.
 ```
 
-También puedes publicar un tour de prueba desde una cuenta administradora y confirmar que el visitante ve solo ese slug.
+También puedes guardar un tour de prueba desde una cuenta administradora y confirmar que el visitante ve ese tour. Después elimínalo.
 
 ## 9. Estado verificado del proyecto remoto
 
 El proyecto vinculado es `morpho-adventures` (`pavxctuheuvwmovowktl`). Las cuatro migraciones están aplicadas. El sitio público lee categorías, tours publicados, traducciones, precios, fotografías y `site_settings` con la clave publicable. No usa el catálogo local si esa lectura falla.
 
-El registro público está desactivado. La única cuenta, `angie02alpizar@gmail.com`, tiene `profiles.is_admin = true`. `VITE_ADMIN_EMAIL` vive en `.env.local`. La contraseña no está en el repositorio. El ingreso pide solo la contraseña. Cambiarla se hace en **Configuración → Seguridad** después de entrar.
+El registro público está desactivado. La única cuenta, `angie02alpizar@gmail.com`, tiene `profiles.is_admin = true`. `VITE_ADMIN_EMAIL` vive en `.env.local`. La contraseña no está en el repositorio. El ingreso pide solo la contraseña. Cambiarla se hace en **Configuración**, en **Cambiar contraseña**, después de entrar.
 
-Las 41 fotografías de tours y las 5 de categorías están en el bucket privado `tour-images`. Los archivos de `src/assets` no se modificaron. Una fotografía de un borrador no obtiene una URL firmada para un visitante. Las de categorías sí, porque su política permite la lectura de esa ruta.
+Los archivos originales de `src/assets` no se modificaron. El sitio público usa copias WebP de esas fotografías. Una fotografía de tour solo obtiene una dirección firmada cuando el tour es visible. Las de categorías sí, porque su política permite la lectura de esa ruta.
 
-Siete tours no tienen fotografías verificadas: `lake-arenal-kayak`, `tubing`, `rafting-class-iii-iv`, `horseback-riding`, `canopy-rappel`, `coffee-chocolate-tour` y `combo-full-day`. Siguen en borrador, igual que los otros seis.
+Siete tours no tienen fotografías en Storage: `lake-arenal-kayak`, `tubing`, `rafting-class-iii-iv`, `horseback-riding`, `canopy-rappel`, `coffee-chocolate-tour` y `combo-full-day`. Los trece tours oficiales están visibles.
 
 ## 10. Qué falta para decir que está conectado
 

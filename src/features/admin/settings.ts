@@ -1,4 +1,3 @@
-import type { Json } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 import {
   builtinWhatsAppTemplates,
@@ -53,22 +52,10 @@ export function validateContactDraft(draft: ContactDraft) {
   for (const key of whatsappTemplateKeys) {
     const english = draft.templates[key].en.trim()
     const spanish = draft.templates[key].es.trim()
-    if (!english || !spanish) {
+    if ((english && !spanish) || (!english && spanish)) {
       errors.push('Cada mensaje de WhatsApp necesita texto en español y en inglés.')
       break
     }
-  }
-  if (draft.templates.tour.en.trim() && !draft.templates.tour.en.includes('{name}')) {
-    errors.push('El mensaje de tour en inglés debe incluir {name}.')
-  }
-  if (draft.templates.tour.es.trim() && !draft.templates.tour.es.includes('{name}')) {
-    errors.push('El mensaje de tour en español debe incluir {name}.')
-  }
-  if (draft.templates.option.en.trim() && !draft.templates.option.en.includes('{option}')) {
-    errors.push('El complemento de precio en inglés debe incluir {option}.')
-  }
-  if (draft.templates.option.es.trim() && !draft.templates.option.es.includes('{option}')) {
-    errors.push('El complemento de precio en español debe incluir {option}.')
   }
   return errors
 }
@@ -123,15 +110,6 @@ export async function loadContactDraft(): Promise<ContactDraft> {
   }
 }
 
-function templatesMatchBuiltin(templates: WhatsAppTemplates) {
-  const builtin = builtinWhatsAppTemplates()
-  return whatsappTemplateKeys.every(
-    (key) =>
-      templates[key].en.trim() === builtin[key].en.trim() &&
-      templates[key].es.trim() === builtin[key].es.trim(),
-  )
-}
-
 export async function saveContactDraft(draft: ContactDraft) {
   const errors = validateContactDraft(draft)
   if (errors.length > 0) throw new Error(errors.join(' '))
@@ -149,9 +127,6 @@ export async function saveContactDraft(draft: ContactDraft) {
       instagram_handle: instagram?.handle ?? null,
       instagram_url: instagram?.url ?? null,
       facebook_url: facebook,
-      whatsapp_templates: templatesMatchBuiltin(draft.templates)
-        ? null
-        : (draft.templates as unknown as Json),
     })
     .eq('id', 1)
   if (error) {

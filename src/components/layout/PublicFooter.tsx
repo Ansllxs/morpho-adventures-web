@@ -5,7 +5,7 @@ import { Container } from '@/components/ui/Container'
 import { publicRoutes } from '@/constants/routes'
 import { publicNavigation } from '@/constants/navigation'
 import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
-import { contactMessage } from '@/features/settings/whatsapp'
+import { whatsappMessage } from '@/features/settings/whatsapp'
 import { useLanguage } from '@/i18n/useLanguage'
 import type { MessageKey } from '@/i18n/messages'
 
@@ -32,7 +32,7 @@ export function PublicFooter() {
         <div className="flex flex-col gap-5 md:items-end">
           <p className="text-sm text-forest">{settings?.location}</p>
           <WhatsAppLink
-            message={contactMessage(language, settings?.whatsappTemplates)}
+            message={whatsappMessage(language)}
             className="w-fit text-sm text-forest no-underline"
           >
             {settings?.whatsappDisplay}

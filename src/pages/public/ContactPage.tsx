@@ -2,8 +2,8 @@ import { MediaFrame } from '@/components/public/MediaFrame'
 import { WhatsAppLink } from '@/components/public/WhatsAppLink'
 import { Container } from '@/components/ui/Container'
 import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
-import closingLandscape from '@/assets/tours/portada-4-arenal-y-el-bosque.jpg'
-import { contactMessage } from '@/features/settings/whatsapp'
+import { forestClose } from '@/features/media/publicImages'
+import { whatsappMessage } from '@/features/settings/whatsapp'
 import { usePublicPage } from '@/features/seo/usePublicPage'
 import { useLanguage } from '@/i18n/useLanguage'
 
@@ -30,19 +30,23 @@ export function ContactPage() {
       <p className="mt-4 max-w-2xl text-lg">{t('contact.intro')}</p>
       <MediaFrame
         photo={{
-          src: closingLandscape,
+          src: forestClose.src,
+          srcSet: forestClose.srcSet,
+          width: forestClose.width,
+          height: forestClose.height,
           alt: 'Arenal volcano above the rainforest',
           position: 'center 38%',
         }}
         pendingLabel={t('photo.pending')}
         priority
+        sizes="100vw"
         className="mt-8 aspect-[16/7] min-h-56"
       />
       <ul id="contact-details" className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">WhatsApp</h2>
           <WhatsAppLink
-            message={contactMessage(language, settings?.whatsappTemplates)}
+            message={whatsappMessage(language)}
             className="mt-2 inline-flex text-sm text-forest no-underline"
           >
             {settings?.whatsappDisplay}
@@ -88,7 +92,7 @@ export function ContactPage() {
         </li>
       </ul>
       <WhatsAppLink
-        message={contactMessage(language, settings?.whatsappTemplates)}
+        message={whatsappMessage(language)}
         className="mt-8 inline-flex bg-forest px-6 py-3.5 text-base text-ivory no-underline"
       >
         {t('cta.whatsapp')}

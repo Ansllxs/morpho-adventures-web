@@ -9,7 +9,8 @@ Esta lista separa lo que ya está en el repositorio de lo que solo puede complet
 - Cabeceras: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` y una política de contenido que permite el propio sitio, las fuentes de Google y las conexiones a Supabase.
 - Metadatos de cada página pública en el navegador, datos estructurados y mapa generado al solicitarlo. El detalle está en `docs/seo/production.md`.
 - El panel exige sesión de Supabase y `profiles.is_admin`. El registro público está desactivado en `supabase/config.toml`.
-- Los tours oficiales siguen en borrador en la semilla. Publicarlos es una decisión de contenido, no del despliegue.
+- Guardar un tour lo muestra en el sitio público. No hay un paso separado de publicación.
+- El mapa del sitio incluye las páginas públicas y los tours visibles.
 
 ## Variables, solo por nombre
 
@@ -54,7 +55,7 @@ Definirlas en el proyecto de Vercel, no en el repositorio:
 1. Abrir una página pública y comprobar título, descripción, canónica, Open Graph y `lang`.
 2. Abrir `/sitemap.xml` y confirmar que solo incluye páginas públicas y tours publicados.
 3. Abrir `/robots.txt` y confirmar que bloquea `/admin` y señala el sitemap del dominio definitivo.
-4. Confirmar que un borrador no aparece en el mapa ni se abre sin sesión.
+4. Confirmar que `/admin` no aparece en el mapa y que sin sesión vuelve al acceso.
 5. Las vistas previas de WhatsApp, Facebook y X no están garantizadas: los metadatos se escriben en el navegador y la imagen de un tour usa una URL firmada que caduca.
 6. No hay URLs separadas por idioma ni `hreflang`.
 
@@ -62,18 +63,11 @@ Definirlas en el proyecto de Vercel, no en el repositorio:
 
 1. Verificar la propiedad del dominio definitivo.
 2. Enviar `https://DOMINIO/sitemap.xml` cuando ese archivo ya responda en producción.
-3. Revisar la cobertura después de publicar tours. Un borrador no debe enviarse.
+3. Revisar la cobertura cuando haya tours visibles. Las rutas de administración no se envían.
 
-## Publicación del contenido oficial
+## Contenido visible
 
-Un tour solo debe publicarse cuando tenga, en la base de datos:
-
-- nombre, descripción corta y descripción completa en inglés y en español;
-- categoría;
-- al menos un precio mayor que cero, con etiqueta en ambos idiomas;
-- fotografía de portada guardada en el almacenamiento privado.
-
-No publicar un tour incompleto. El resumen del panel lista lo que falta. El correo, el horario y Facebook siguen vacíos hasta que la agencia los confirme.
+Un tour guardado aparece en el sitio. Si falta la fotografía, se muestra un espacio neutro. El precio y las secciones opcionales solo aparecen cuando tienen información. El correo, el horario y Facebook siguen vacíos hasta que la agencia los confirme.
 
 ## Pruebas después del despliegue
 
@@ -83,7 +77,7 @@ No publicar un tour incompleto. El resumen del panel lista lo que falta. El corr
 4. Inicio de sesión correcto, contraseña incorrecta, cambio de contraseña y cierre de sesión.
 5. Una ruta de administración sin sesión vuelve al acceso.
 6. Subir y retirar una fotografía de prueba, y borrar ese registro de prueba.
-7. Publicar un tour solo cuando cumpla los requisitos, verlo en el sitio y en el sitemap, y devolverlo a borrador si todavía no debe estar visible.
+7. Crear un tour de prueba, verlo en el sitio y en el sitemap, y eliminarlo junto con sus fotografías.
 
 ## Entrega a la agencia
 

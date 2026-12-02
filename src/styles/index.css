@@ -4,6 +4,7 @@
   --color-forest: #143b2b;
   --color-olive: #66743c;
   --color-gold: #ad9345;
+  --color-gold-ink: #a38a41;
   --color-ivory: #f7f3ea;
   --color-charcoal: #202923;
 
@@ -56,7 +57,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid var(--color-gold-ink);
     outline-offset: 3px;
   }
 }

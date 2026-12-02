@@ -140,8 +140,7 @@ const en = {
   'contact.hoursPending': 'Hours pending',
   'notFound.title': 'Page not found',
   'notFound.text': 'This address is not part of the site.',
-  'whatsapp.general':
-    "Hello! I'm interested in exploring Costa Rica with Morpho Adventures. Could you please provide more information about your experiences?",
+  'whatsapp.general': "Hi! I'd love to get more information about Morpho Adventures tours.",
   'whatsapp.tour':
     "Hello! I'm interested in the {name} tour{option}. Could you please provide more information about availability and booking?",
   'whatsapp.option': ', {option} option',
@@ -296,7 +295,7 @@ const es: Record<keyof typeof en, string> = {
   'notFound.title': 'Página no encontrada',
   'notFound.text': 'Esta dirección no forma parte del sitio.',
   'whatsapp.general':
-    '¡Hola! Me interesa explorar Costa Rica con Morpho Adventures. ¿Podrían brindarme más información sobre sus experiencias?',
+    '¡Hola! Me gustaría recibir más información sobre los tours de Morpho Adventures.',
   'whatsapp.tour':
     '¡Hola! Me interesa el tour {name}{option}. ¿Podrían brindarme más información sobre disponibilidad y reservaciones?',
   'whatsapp.option': ', opción {option}',

@@ -7,16 +7,15 @@ import { CatalogNotice } from '@/components/public/CatalogNotice'
 import { Container } from '@/components/ui/Container'
 import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import { categoryLabel, localizedAlt } from '@/features/tours/localize'
-import bookingLandscape from '@/assets/tours-seleccion/volcan-el-silencio/02.webp'
-import tropicalLodge from '@/assets/accommodation/tropical-lodge-evening.jpg'
+import { booking, lodge } from '@/features/media/publicImages'
 import { publicRoutes } from '@/constants/routes'
-import { generalBookingMessage } from '@/features/settings/whatsapp'
+import { whatsappMessage } from '@/features/settings/whatsapp'
 import { usePublicPage } from '@/features/seo/usePublicPage'
 import { useLanguage } from '@/i18n/useLanguage'
 
 export function HomePage() {
   const { language, t } = useLanguage()
-  const { categories, settings } = usePublicCatalog()
+  const { categories } = usePublicCatalog()
   usePublicPage({
     title: t('titles.home'),
     description: t('meta.description'),
@@ -38,7 +37,7 @@ export function HomePage() {
           <h1 className="mt-4 text-[clamp(2.5rem,6.2vw,3.25rem)] leading-[0.98] lg:mt-4 lg:text-[clamp(4.05rem,4.6vw,5.25rem)]">
             {t('home.line1')}
             <br />
-            <span className="text-gold italic">{t('home.line2')}</span>
+            <span className="text-gold-ink italic">{t('home.line2')}</span>
             <br />
             {t('home.line3')}
           </h1>
@@ -102,7 +101,10 @@ export function HomePage() {
       <Container className="grid items-center gap-10 pb-16 lg:grid-cols-2 lg:gap-16 lg:pb-24">
         <MediaFrame
           photo={{
-            src: tropicalLodge,
+            src: lodge.src,
+            srcSet: lodge.srcSet,
+            width: lodge.width,
+            height: lodge.height,
             alt: localizedAlt(
               'A tropical lodge at dusk, shown as an example of the kind of stay Morpho Adventures can help you find',
               language,
@@ -111,6 +113,7 @@ export function HomePage() {
           }}
           pendingLabel={t('photo.pending')}
           className="min-h-72 lg:min-h-[28rem]"
+          sizes="(min-width: 1024px) 50vw, 100vw"
         />
         <div>
           <p className="flex items-center gap-3 text-xs tracking-[0.16em] text-forest uppercase">
@@ -137,11 +140,16 @@ export function HomePage() {
       <StackedSection zIndex={30} cover hold className="bg-forest text-ivory">
       <section className="relative h-[26rem] overflow-hidden text-ivory md:h-[28rem] lg:h-[30rem] xl:h-[32rem]">
         <img
-          src={bookingLandscape}
+          src={booking.src}
+          srcSet={booking.srcSet}
+          sizes="100vw"
+          width={booking.width}
+          height={booking.height}
           alt={localizedAlt('Arenal rising over the rainforest under a soft evening sky', language)}
           className="absolute inset-0 h-full w-full object-cover"
           style={{ objectPosition: '62% 36%' }}
           decoding="async"
+          loading="lazy"
         />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,#143B2B_0%,#143B2B_18%,rgba(20,59,43,0.82)_36%,rgba(20,59,43,0.28)_50%,rgba(20,59,43,0)_62%)] max-md:bg-[linear-gradient(90deg,#143B2B_0%,rgba(20,59,43,0.88)_46%,rgba(20,59,43,0.35)_70%,rgba(20,59,43,0)_88%)]" />
         <div className="relative flex h-full max-w-xl flex-col justify-center pr-8 pl-[max(1.25rem,calc((100vw-1600px)/2+clamp(1.25rem,2.5vw,3.5rem)))] sm:pr-12">
@@ -156,7 +164,7 @@ export function HomePage() {
             {t('home.ctaText')}
           </p>
           <WhatsAppLink
-            message={generalBookingMessage(language, settings?.whatsappTemplates)}
+            message={whatsappMessage(language)}
             className="mt-7 inline-flex w-fit items-center gap-3 bg-ivory px-5 py-3.5 text-base text-forest no-underline"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-none stroke-current">

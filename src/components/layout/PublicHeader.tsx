@@ -4,8 +4,7 @@ import { LanguageSwitch } from '@/components/public/LanguageSwitch'
 import { Logo } from '@/components/public/Logo'
 import { WhatsAppLink } from '@/components/public/WhatsAppLink'
 import { publicRoutes } from '@/constants/routes'
-import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
-import { generalBookingMessage } from '@/features/settings/whatsapp'
+import { whatsappMessage } from '@/features/settings/whatsapp'
 import { Container } from '@/components/ui/Container'
 import { publicNavigation } from '@/constants/navigation'
 import { useLanguage } from '@/i18n/useLanguage'
@@ -28,7 +27,6 @@ export function PublicHeader() {
 function PublicHeaderBar() {
   const [open, setOpen] = useState(false)
   const { language, t } = useLanguage()
-  const { settings } = usePublicCatalog()
 
   return (
     <header className="sticky top-0 z-40 bg-ivory">
@@ -61,7 +59,7 @@ function PublicHeaderBar() {
         <div className="flex items-center gap-4">
           <LanguageSwitch className="hidden lg:inline-flex" />
           <WhatsAppLink
-            message={generalBookingMessage(language, settings?.whatsappTemplates)}
+            message={whatsappMessage(language)}
             className="hidden items-center bg-forest px-6 py-3.5 text-base text-ivory no-underline lg:inline-flex"
           >
             {t('cta.whatsapp')}
@@ -102,7 +100,7 @@ function PublicHeaderBar() {
               </NavLink>
             ))}
             <WhatsAppLink
-              message={generalBookingMessage(language, settings?.whatsappTemplates)}
+              message={whatsappMessage(language)}
               onClick={() => setOpen(false)}
               className="mt-3 bg-forest px-6 py-3.5 text-center text-base text-ivory no-underline"
             >

@@ -7,7 +7,7 @@ import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import type { Tour } from '@/features/tours/catalog'
 import { formatMoney } from '@/features/tours/money'
 import { tourSections } from '@/features/tours/content'
-import { tourInquiryMessage } from '@/features/settings/whatsapp'
+import { whatsappMessage } from '@/features/settings/whatsapp'
 import { useLanguage } from '@/i18n/useLanguage'
 
 type TourDetailsProps = {
@@ -20,17 +20,12 @@ function scrollToSection(id: string) {
 
 export function TourDetails({ tour }: TourDetailsProps) {
   const { language, t } = useLanguage()
-  const { categories, settings } = usePublicCatalog()
+  const { categories } = usePublicCatalog()
   const content = tourSections(tour, language, categories)
   const view = content.tour
   const [optionId, setOptionId] = useState<string>()
   const selected = content.prices.find((option) => option.id === optionId)
-  const message = tourInquiryMessage(
-    view,
-    selected && content.prices.length > 1 ? selected.label : undefined,
-    language,
-    settings?.whatsappTemplates,
-  )
+  const message = whatsappMessage(language)
 
   return (
     <article>
@@ -45,7 +40,11 @@ export function TourDetails({ tour }: TourDetailsProps) {
               fetchPriority="high"
               decoding="async"
             />
-          ) : null}
+          ) : (
+            <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-ivory/80">
+              {t('photo.tourPending')}
+            </p>
+          )}
         </div>
         <div className="flex flex-col justify-center bg-forest px-6 py-10 text-ivory sm:px-10 lg:px-12 lg:py-14">
           <Link to={publicRoutes.tours} className="text-sm text-ivory no-underline">
@@ -57,7 +56,10 @@ export function TourDetails({ tour }: TourDetailsProps) {
             {content.location ? ` · ${content.location}` : ''}
           </p>
           <h1 className="mt-4 text-5xl text-ivory md:text-6xl lg:text-7xl">{view.name}</h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-ivory/90">{view.summary}</p>
+          {view.summary.trim() ? (
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-ivory/90">{view.summary}</p>
+          ) : null}
+          {content.prices.length > 0 ? (
           <div className="mt-8">
             {content.prices.length > 1 ? (
               <fieldset>
@@ -85,6 +87,7 @@ export function TourDetails({ tour }: TourDetailsProps) {
               <p className="text-2xl">{formatMoney(content.prices[0]?.amount ?? 0)}</p>
             )}
           </div>
+          ) : null}
           <WhatsAppLink
             message={message}
             className="mt-8 inline-flex w-fit bg-ivory px-6 py-3.5 text-base text-forest no-underline"

@@ -45,7 +45,7 @@ function CategoryForm({ mode, routeSlug }: { mode: 'create' | 'edit'; routeSlug?
   const [previewUrl, setPreviewUrl] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [progress, setProgress] = useState<number | null>(null)
-  const [slugLocked, setSlugLocked] = useState(mode === 'edit')
+  const slugLocked = mode === 'edit'
   const [baseline, setBaseline] = useState('')
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading')
   const [errors, setErrors] = useState<string[]>([])
@@ -111,7 +111,7 @@ function CategoryForm({ mode, routeSlug }: { mode: 'create' | 'edit'; routeSlug?
     if (saving) return
     const nextSlug = slugify(form.slug || form.name || form.nameEs)
     const nextErrors: string[] = []
-    if (!isSlug(nextSlug)) nextErrors.push('El slug solo puede usar letras minúsculas, números y guiones.')
+    if (!isSlug(nextSlug)) nextErrors.push('Escribe el nombre de la categoría.')
     if (!form.name.trim() && !form.nameEs.trim()) nextErrors.push('Escribe el nombre en español o en inglés.')
     setErrors(nextErrors)
     setNotice('')
@@ -167,9 +167,7 @@ function CategoryForm({ mode, routeSlug }: { mode: 'create' | 'edit'; routeSlug?
   return (
     <form onSubmit={onSubmit} className="max-w-3xl" noValidate>
       <h1 className="text-5xl md:text-6xl">{mode === 'create' ? 'Nueva categoría' : 'Editar categoría'}</h1>
-      <p className="mt-3 text-sm leading-relaxed">
-        El slug y la fotografía se comparten. El nombre y la descripción se editan en español y en inglés.
-      </p>
+      <p className="mt-3 text-sm leading-relaxed">El nombre y la descripción se pueden escribir en español y en inglés.</p>
       {errors.length > 0 ? (
         <ul className="mt-4 border border-forest/15 px-4 py-3 text-sm" role="alert">
           {errors.map((item) => (
@@ -227,26 +225,7 @@ function CategoryForm({ mode, routeSlug }: { mode: 'create' | 'edit'; routeSlug?
           className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
         />
       </label>
-      <h2 className="mt-8 text-2xl text-forest">Datos compartidos</h2>
-      <label className="mt-5 block text-sm" htmlFor="category-slug">
-        Slug
-        <input
-          id="category-slug"
-          value={form.slug}
-          onChange={(event) => {
-            setSlugLocked(true)
-            patch({
-              slug: event.target.value
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .toLowerCase()
-                .replace(/[^a-z0-9-]+/g, '-'),
-            })
-          }}
-          onBlur={() => patch({ slug: slugify(form.slug) })}
-          className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-        />
-      </label>
+      <h2 className="mt-8 text-2xl text-forest">Fotografía</h2>
       <div
         className="mt-5 flex min-h-40 items-center justify-center bg-[#e4eadb] px-6 text-sm text-forest"
         onDragOver={(event) => event.preventDefault()}
@@ -302,24 +281,6 @@ function CategoryForm({ mode, routeSlug }: { mode: 'create' | 'edit'; routeSlug?
           </button>
         ) : null}
       </div>
-      <label className="mt-5 block text-sm" htmlFor="category-alt-es">
-        Texto alternativo (ES)
-        <input
-          id="category-alt-es"
-          value={form.altEs}
-          onChange={(event) => patch({ altEs: event.target.value })}
-          className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-        />
-      </label>
-      <label className="mt-5 block text-sm" htmlFor="category-alt">
-        Texto alternativo (EN)
-        <input
-          id="category-alt"
-          value={form.altEn}
-          onChange={(event) => patch({ altEn: event.target.value })}
-          className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-        />
-      </label>
       <button type="submit" disabled={saving} className="mt-6 bg-forest px-4 py-3 text-sm text-ivory disabled:opacity-60">
         {saving ? 'Guardando…' : 'Guardar categoría'}
       </button>

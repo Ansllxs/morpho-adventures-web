@@ -38,8 +38,11 @@ export function activePrices(prices: AdminPrice[]) {
 
 export function validateTourForm(input: TourFormInput) {
   const errors: string[] = []
-  if (!isSlug(input.slug)) {
-    errors.push('El slug solo puede usar letras minúsculas, números y guiones.')
+  if (!input.spanish.name.trim()) errors.push('Escribe el nombre en español.')
+  if (!input.english.name.trim()) errors.push('Escribe el nombre en inglés.')
+  if (!input.categoryId) errors.push('Selecciona una categoría.')
+  if (input.slug && !isSlug(input.slug)) {
+    errors.push('No se pudo preparar la dirección del tour. Revisa el nombre.')
   }
   listErrors(input.spanish, 'Español', errors)
   listErrors(input.english, 'Inglés', errors)
@@ -50,27 +53,9 @@ export function validateTourForm(input: TourFormInput) {
     if (!money(price.amount)) {
       errors.push(`El precio ${index + 1} debe ser un número mayor que cero, con hasta dos decimales.`)
     }
-    if (!price.labelEs.trim() || !price.labelEn.trim()) {
-      errors.push(`El precio ${index + 1} necesita una etiqueta en español y otra en inglés.`)
-    }
     if (codes.has(price.code)) errors.push('Hay precios repetidos en el tour.')
     codes.add(price.code)
   })
-
-  if (input.status === 'published') {
-    if (!input.spanish.name.trim()) errors.push('El nombre en español es obligatorio para publicar.')
-    if (!input.english.name.trim()) errors.push('El nombre en inglés es obligatorio para publicar.')
-    if (!input.spanish.summary.trim()) errors.push('La descripción corta en español es obligatoria para publicar.')
-    if (!input.english.summary.trim()) errors.push('La descripción corta en inglés es obligatoria para publicar.')
-    if (!input.spanish.description.trim()) errors.push('La descripción completa en español es obligatoria para publicar.')
-    if (!input.english.description.trim()) errors.push('La descripción completa en inglés es obligatoria para publicar.')
-    if (!input.categoryId) errors.push('Selecciona una categoría válida para publicar.')
-    if (!prices.some((price) => money(price.amount) && price.labelEn.trim() && price.labelEs.trim())) {
-      errors.push('Agrega al menos un precio mayor que cero para publicar.')
-    }
-    const cover = input.photos[0]
-    if (!cover?.storagePath && !cover?.file) errors.push('Sube una fotografía de portada para publicar.')
-  }
 
   return [...new Set(errors)]
 }

@@ -11,18 +11,7 @@ import {
 } from '@/features/admin/settings'
 import { adminErrorText } from '@/features/admin/errors'
 import { useUnsavedChanges } from '@/features/admin/useUnsavedChanges'
-import { whatsappTemplateKeys, type WhatsAppTemplateKey } from '@/features/settings/whatsapp'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-
-const templateLabels: Record<WhatsAppTemplateKey, string> = {
-  general: 'Mensaje general',
-  tour: 'Mensaje para un tour',
-  option: 'Complemento cuando hay una opción de precio',
-  accommodation: 'Mensaje de hospedaje',
-  dining: 'Mensaje de restaurantes',
-  itinerary: 'Mensaje de planificación',
-  contact: 'Mensaje de contacto',
-}
 
 const minimumPasswordLength = 8
 
@@ -66,16 +55,6 @@ export function AdminSettingsPage() {
 
   function patchContact(partial: Partial<ContactDraft>) {
     setContact((current) => ({ ...current, ...partial }))
-  }
-
-  function patchTemplate(key: WhatsAppTemplateKey, language: 'en' | 'es', value: string) {
-    setContact((current) => ({
-      ...current,
-      templates: {
-        ...current.templates,
-        [key]: { ...current.templates[key], [language]: value },
-      },
-    }))
   }
 
   async function onContactSubmit(event: FormEvent<HTMLFormElement>) {
@@ -143,10 +122,9 @@ export function AdminSettingsPage() {
       <h1 className="text-5xl md:text-6xl">Configuración</h1>
 
       <form onSubmit={onContactSubmit} noValidate>
-        <h2 className="mt-8 text-3xl">Información de contacto</h2>
-        <h3 className="mt-8 text-3xl">WhatsApp global</h3>
+        <h2 className="mt-8 text-3xl">Datos de contacto</h2>
         <label className="mt-5 block text-sm" htmlFor="whatsapp-number">
-          Número con código de país
+          WhatsApp
           <input
             id="whatsapp-number"
             value={contact.whatsappNumber}
@@ -156,39 +134,27 @@ export function AdminSettingsPage() {
             className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
           />
         </label>
-        <p className="mt-4 text-sm leading-relaxed">
-          El número se usa en todos los botones de WhatsApp. En el mensaje de un tour, {'{name}'} se
-          reemplaza por el nombre de la experiencia y {'{option}'} por la tarifa elegida.
-        </p>
-        <h3 className="mt-8 text-2xl text-forest">Español (ES)</h3>
-        {whatsappTemplateKeys.map((key) => (
-          <label key={`es-${key}`} className="mt-5 block text-sm" htmlFor={`message-es-${key}`}>
-            {templateLabels[key]}
-            <textarea
-              id={`message-es-${key}`}
-              value={contact.templates[key].es}
-              rows={3}
-              onChange={(event) => patchTemplate(key, 'es', event.target.value)}
-              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-            />
-          </label>
-        ))}
-        <h3 className="mt-8 text-2xl text-forest">Inglés (EN)</h3>
-        {whatsappTemplateKeys.map((key) => (
-          <label key={`en-${key}`} className="mt-5 block text-sm" htmlFor={`message-en-${key}`}>
-            {templateLabels[key]}
-            <textarea
-              id={`message-en-${key}`}
-              value={contact.templates[key].en}
-              rows={3}
-              onChange={(event) => patchTemplate(key, 'en', event.target.value)}
-              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-            />
-          </label>
-        ))}
-        <h3 className="mt-8 text-3xl">Datos públicos</h3>
+        <label className="mt-5 block text-sm" htmlFor="instagram">
+          Instagram
+          <input
+            id="instagram"
+            value={contact.instagram}
+            onChange={(event) => patchContact({ instagram: event.target.value })}
+            className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+          />
+        </label>
+        <label className="mt-5 block text-sm" htmlFor="facebook">
+          Facebook, opcional
+          <input
+            id="facebook"
+            value={contact.facebook}
+            onChange={(event) => patchContact({ facebook: event.target.value })}
+            inputMode="url"
+            className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+          />
+        </label>
         <label className="mt-5 block text-sm" htmlFor="public-email">
-          Correo
+          Correo, opcional
           <input
             id="public-email"
             type="email"
@@ -208,30 +174,11 @@ export function AdminSettingsPage() {
           />
         </label>
         <label className="mt-5 block text-sm" htmlFor="public-hours">
-          Horario
+          Horario, opcional
           <input
             id="public-hours"
             value={contact.hours}
             onChange={(event) => patchContact({ hours: event.target.value })}
-            className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-          />
-        </label>
-        <label className="mt-5 block text-sm" htmlFor="instagram">
-          Instagram
-          <input
-            id="instagram"
-            value={contact.instagram}
-            onChange={(event) => patchContact({ instagram: event.target.value })}
-            className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-          />
-        </label>
-        <label className="mt-5 block text-sm" htmlFor="facebook">
-          Facebook
-          <input
-            id="facebook"
-            value={contact.facebook}
-            onChange={(event) => patchContact({ facebook: event.target.value })}
-            inputMode="url"
             className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
           />
         </label>
@@ -257,8 +204,7 @@ export function AdminSettingsPage() {
       </form>
 
       <form onSubmit={onPasswordSubmit} className="mt-16" noValidate>
-        <h2 className="text-3xl">Seguridad</h2>
-        <h3 className="mt-8 text-3xl">Cambiar contraseña</h3>
+        <h2 className="text-3xl">Cambiar contraseña</h2>
         <p className="mt-4 text-sm leading-relaxed">
           Podés actualizar la contraseña de acceso al panel administrativo en cualquier momento.
         </p>

@@ -6,7 +6,6 @@ import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import {
   deleteAdminCategory,
   loadAdminCategories,
-  reorderAdminCategories,
   type AdminCategory,
 } from '@/features/admin/categories'
 import { adminErrorText } from '@/features/admin/errors'
@@ -44,32 +43,11 @@ export function AdminCategoriesPage() {
     }
   }, [])
 
-  async function move(category: AdminCategory, direction: -1 | 1) {
-    if (busy) return
-    const index = categories.findIndex((item) => item.id === category.id)
-    const next = index + direction
-    if (index < 0 || next < 0 || next >= categories.length) return
-    const copy = [...categories]
-    const [item] = copy.splice(index, 1)
-    copy.splice(next, 0, item)
-    setBusy(true)
-    setError('')
-    try {
-      await reorderAdminCategories(copy.map((item) => item.id))
-      await refresh()
-      reload({ silent: true })
-    } catch (moveError) {
-      setError(adminErrorText(moveError).join(' '))
-    } finally {
-      setBusy(false)
-    }
-  }
-
   return (
     <div>
       <h1 className="text-5xl md:text-6xl">Categorías</h1>
       <Link to={adminRoutes.categoryNew} className="mt-6 inline-flex bg-forest px-4 py-3 text-sm text-ivory no-underline">
-        + Nueva categoría
+        Agregar categoría
       </Link>
       {error ? <p className="mt-4 border border-forest/15 px-4 py-3 text-sm">{error}</p> : null}
       {loading ? <p className="mt-6 text-sm">Cargando categorías…</p> : null}
@@ -100,7 +78,9 @@ export function AdminCategoriesPage() {
                 onClick={() => {
                   if (category.tourCount > 0) {
                     setBlocked(
-                      `${category.nameEs || category.name} tiene ${category.tourCount} ${category.tourCount === 1 ? 'tour. Reasígnalo' : 'tours. Reasígnalos'} a otra categoría para poder eliminarla.`,
+                      category.tourCount === 1
+                        ? `${category.nameEs || category.name} todavía tiene un tour. Cámbialo de categoría antes de eliminarla.`
+                        : `${category.nameEs || category.name} todavía tiene ${category.tourCount} tours. Cámbialos de categoría antes de eliminarla.`,
                     )
                     return
                   }
@@ -108,14 +88,6 @@ export function AdminCategoriesPage() {
                 }}
               >
                 Eliminar
-              </button>
-              {' · '}
-              <button type="button" className="text-forest disabled:opacity-60" disabled={busy} onClick={() => void move(category, -1)}>
-                Subir
-              </button>
-              {' · '}
-              <button type="button" className="text-forest disabled:opacity-60" disabled={busy} onClick={() => void move(category, 1)}>
-                Bajar
               </button>
             </p>
           </li>

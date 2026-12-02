@@ -3,7 +3,7 @@ import { publicRoutes } from '@/constants/routes'
 import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import type { Tour } from '@/features/tours/catalog'
 import { formatMoney } from '@/features/tours/money'
-import { categoryLabel, localizedPhoto, localizedTour } from '@/features/tours/localize'
+import { categoryLabel, localizedPhoto, localizedPrices, localizedTour } from '@/features/tours/localize'
 import { useLanguage } from '@/i18n/useLanguage'
 
 type TourCardProps = {
@@ -18,6 +18,7 @@ export function TourCard({ tour }: TourCardProps) {
   const photo = source ? localizedPhoto(source, language) : undefined
   const categoryRecord = categories.find((item) => item.id === tour.categoryId)
   const category = categoryRecord ? categoryLabel(categoryRecord, language) : ''
+  const prices = localizedPrices(tour, language)
 
   return (
     <article className="flex h-full flex-col border border-forest/10 bg-ivory">
@@ -40,18 +41,14 @@ export function TourCard({ tour }: TourCardProps) {
       <div className="flex flex-1 flex-col p-4">
         <p className="text-[0.6875rem] tracking-[0.14em] text-olive uppercase">{category}</p>
         <h2 className="mt-2 line-clamp-2 min-h-[3.5rem] text-[1.75rem] leading-tight">{view.name}</h2>
-        <p className="mt-2 min-h-10 text-sm leading-5 text-forest">
-          {tour.pricingOptions && tour.pricingOptions.length === 0 ? null : tour.price.mode === 'single' ? (
-            formatMoney(tour.price.amount)
-          ) : (
-            <>
-              {t('tours.single')} {formatMoney(tour.price.single)}
-              <span className="text-charcoal/50"> · </span>
-              {t('tours.double')} {formatMoney(tour.price.double)}
-            </>
-          )}
-        </p>
-        <p className="mt-2 line-clamp-2 min-h-11 text-sm leading-5 text-charcoal">{view.summary}</p>
+        {prices.length > 0 ? (
+          <p className="mt-2 text-sm leading-5 text-forest">
+            {prices.map((option) => `${option.label} ${formatMoney(option.amount)}`).join(' · ')}
+          </p>
+        ) : null}
+        {view.summary.trim() ? (
+          <p className="mt-2 line-clamp-2 min-h-11 text-sm leading-5 text-charcoal">{view.summary}</p>
+        ) : null}
         <Link
           to={publicRoutes.tour(tour.slug)}
           className="mt-4 inline-flex w-fit border border-forest/20 px-4 py-2.5 text-sm text-forest no-underline"

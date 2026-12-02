@@ -5,13 +5,14 @@ import { useLanguage } from '@/i18n/useLanguage'
 import { cn } from '@/utils/cn'
 
 type MediaFrameProps = {
-  photo?: Photo
+  photo?: Photo & { srcSet?: string; width?: number; height?: number }
   pendingLabel: string
   className?: string
   priority?: boolean
+  sizes?: string
 }
 
-export function MediaFrame({ photo, pendingLabel, className, priority = false }: MediaFrameProps) {
+export function MediaFrame({ photo, pendingLabel, className, priority = false, sizes }: MediaFrameProps) {
   const { language } = useLanguage()
   const [failed, setFailed] = useState(false)
   if (!photo || failed) {
@@ -25,6 +26,10 @@ export function MediaFrame({ photo, pendingLabel, className, priority = false }:
   return (
     <img
       src={photo.src}
+      srcSet={photo.srcSet}
+      sizes={photo.srcSet ? sizes : undefined}
+      width={photo.width}
+      height={photo.height}
       alt={localizedAlt(photo.alt, language)}
       className={cn('h-full w-full object-cover', className)}
       style={{ objectPosition: photo.position }}

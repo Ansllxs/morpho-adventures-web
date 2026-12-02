@@ -1,46 +1,49 @@
 import { useEffect, useRef, useState } from 'react'
 import { localizedAlt } from '@/features/tours/localize'
 import { useLanguage } from '@/i18n/useLanguage'
-import arenalSunset from '@/assets/tours/arenal.png'
-import atvJungleMaleku from '@/assets/tours/atv-jungle-maleku.jpg'
-import bridgeHero from '@/assets/tours/bridge-hero.png'
-import discoveryAdventure from '@/assets/tours/discovery-adventure.jpg'
-import hangingBridges from '@/assets/tours/hanging-bridges.jpg'
-import malekuGallery from '@/assets/tours/maleku-gallery.jpg'
-import frogLeaf from '@/assets/tours/portada-1-ranita-de-ojos-rojos.png'
-import arenalPanorama from '@/assets/tours/portada-2-panorama-de-arenal.jpg'
-import frogStem from '@/assets/tours/portada-2-ranita-en-un-tallo.png'
-import jacamar from '@/assets/tours/portada-3-ave-de-rio-celeste.jpg'
-import forestVolcano from '@/assets/tours/portada-3-bosque-al-pie-del-volcan.jpg'
-import rioWater from '@/assets/tours/portada-3-rio-celeste.png'
-import safariPortada from '@/assets/tours/portada-3-safari-float.jpg'
-import bridgesWalk from '@/assets/tours/portada-4-puentes-colgantes.jpg'
-import rioAerial from '@/assets/tours/portada-4-vista-aerea-de-rio-celeste.jpg'
-import raftingClass from '@/assets/tours/rafting-class-iiiii.jpg'
-import raftingHero from '@/assets/tours/rafting-hero.jpg'
-import rioCeleste from '@/assets/tours/rio-celeste.png'
+import {
+  arenal,
+  arenalPanorama,
+  atv,
+  bridgeHero,
+  bridgesWalk,
+  discovery,
+  forestVolcano,
+  frogLeaf,
+  frogStem,
+  hanging,
+  jacamar,
+  maleku,
+  raftingClass,
+  raftingHero,
+  rioAerial,
+  rioCeleste,
+  rioWater,
+  safari,
+} from '@/features/media/publicImages'
 
 const SPEED = 64
+const HERO_SIZES = '(min-width: 1024px) 20vw, (min-width: 640px) 34vw, 100vw'
 
 const photos = [
-  { src: arenalSunset, alt: 'Arenal volcano at sunset', position: '54% center' },
-  { src: frogLeaf, alt: 'Red-eyed tree frog on a leaf', position: '66% center' },
-  { src: rioCeleste, alt: 'Waterfall pouring into turquoise water', position: '72% center' },
-  { src: raftingHero, alt: 'Rafters paddling through a rapid', position: 'center 42%' },
-  { src: forestVolcano, alt: 'Forest below a clouded volcano', position: '58% center' },
-  { src: jacamar, alt: 'Bird perched above the river', position: 'center center' },
-  { src: bridgesWalk, alt: 'Visitor walking a hanging bridge', position: 'center center' },
-  { src: rioWater, alt: 'Turquoise water of Río Celeste', position: 'center center' },
-  { src: frogStem, alt: 'Red-eyed tree frog holding a stem', position: '34% center' },
-  { src: atvJungleMaleku, alt: 'ATV crossing a muddy track', position: 'center 42%' },
-  { src: rioAerial, alt: 'Aerial view of the Río Celeste waterfall', position: 'center center' },
-  { src: safariPortada, alt: 'Safari float on the river', position: 'center 42%' },
-  { src: bridgeHero, alt: 'Hanging bridge through the forest', position: 'center center' },
-  { src: raftingClass, alt: 'Rafting team in whitewater', position: 'center 42%' },
-  { src: discoveryAdventure, alt: 'Arenal rising behind a tropical garden', position: 'center 32%' },
-  { src: malekuGallery, alt: 'Riders on ATVs along a forest trail', position: 'center center' },
-  { src: hangingBridges, alt: 'Visitors crossing a hanging bridge', position: 'center center' },
-  { src: arenalPanorama, alt: 'Wide view of Arenal and the surrounding hills', position: 'center 48%' },
+  { image: arenal, alt: 'Arenal volcano at sunset', position: '54% center' },
+  { image: frogLeaf, alt: 'Red-eyed tree frog on a leaf', position: '66% center' },
+  { image: rioCeleste, alt: 'Waterfall pouring into turquoise water', position: '72% center' },
+  { image: raftingHero, alt: 'Rafters paddling through a rapid', position: 'center 42%' },
+  { image: forestVolcano, alt: 'Forest below a clouded volcano', position: '58% center' },
+  { image: jacamar, alt: 'Bird perched above the river', position: 'center center' },
+  { image: bridgesWalk, alt: 'Visitor walking a hanging bridge', position: 'center center' },
+  { image: rioWater, alt: 'Turquoise water of Río Celeste', position: 'center center' },
+  { image: frogStem, alt: 'Red-eyed tree frog holding a stem', position: '34% center' },
+  { image: atv, alt: 'ATV crossing a muddy track', position: 'center 42%' },
+  { image: rioAerial, alt: 'Aerial view of the Río Celeste waterfall', position: 'center center' },
+  { image: safari, alt: 'Safari float on the river', position: 'center 42%' },
+  { image: bridgeHero, alt: 'Hanging bridge through the forest', position: 'center center' },
+  { image: raftingClass, alt: 'Rafting team in whitewater', position: 'center 42%' },
+  { image: discovery, alt: 'Arenal rising behind a tropical garden', position: 'center 32%' },
+  { image: maleku, alt: 'Riders on ATVs along a forest trail', position: 'center center' },
+  { image: hanging, alt: 'Visitors crossing a hanging bridge', position: 'center center' },
+  { image: arenalPanorama, alt: 'Wide view of Arenal and the surrounding hills', position: 'center 48%' },
 ]
 
 const loop = [...photos, ...photos]
@@ -179,7 +182,14 @@ export function HeroCollage() {
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
-      <link rel="preload" as="image" href={photos[0]?.src} fetchPriority="high" />
+      <link
+        rel="preload"
+        as="image"
+        href={photos[0].image.src}
+        imageSrcSet={photos[0].image.srcSet}
+        imageSizes={HERO_SIZES}
+        fetchPriority="high"
+      />
       <div ref={trackRef} className="flex w-max will-change-transform">
         {loop.map((photo, photoIndex) => {
           const duplicate = photoIndex >= photos.length
@@ -191,7 +201,11 @@ export function HeroCollage() {
               aria-hidden={duplicate ? true : undefined}
             >
               <img
-                src={photo.src}
+                src={photo.image.src}
+                srcSet={photo.image.srcSet}
+                sizes={HERO_SIZES}
+                width={photo.image.width}
+                height={photo.image.height}
                 alt={duplicate ? '' : localizedAlt(photo.alt, language)}
                 draggable={false}
                 decoding="async"

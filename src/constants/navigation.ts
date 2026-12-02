@@ -10,7 +10,7 @@ export const publicNavigation = [
 ] as const satisfies readonly NavigationItem[]
 
 export const adminNavigation = [
-  { label: 'Resumen', to: adminRoutes.dashboard, end: true },
+  { label: 'Inicio', to: adminRoutes.dashboard, end: true },
   { label: 'Tours', to: adminRoutes.tours },
   { label: 'Categorías', to: adminRoutes.categories },
   { label: 'Configuración', to: adminRoutes.settings, end: true },

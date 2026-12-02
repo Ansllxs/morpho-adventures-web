@@ -1,4 +1,4 @@
-import lockup from '@/assets/logos/morpho-lockup.png'
+import { logo } from '@/features/media/publicImages'
 import { publicRoutes } from '@/constants/routes'
 import { cn } from '@/utils/cn'
 import { Link } from 'react-router'
@@ -13,9 +13,11 @@ export function Logo({ className, imageClassName, to = publicRoutes.home }: Logo
   return (
     <Link to={to} className={cn('inline-flex shrink-0', className)}>
       <img
-        src={lockup}
-        width={709}
-        height={760}
+        src={logo.src}
+        srcSet={logo.srcSet}
+        sizes="80px"
+        width={logo.width}
+        height={logo.height}
         alt="Morpho Adventures, tours and concierge, La Fortuna, Costa Rica"
         className={cn(
           'w-auto object-contain object-left',

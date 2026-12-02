@@ -71,7 +71,8 @@ export type AdminTourSummary = {
   status: 'draft' | 'published'
   featured: boolean
   sortOrder: number
-  priceLabel: string
+  priceLabel: string | null
+  coverUrl: string | null
 }
 
 export type TourSaveInput = {
@@ -185,7 +186,7 @@ async function signedPreviews(paths: string[]) {
 
 function moneyLabel(amount: number | string) {
   const value = typeof amount === 'number' ? amount : Number(amount)
-  if (!Number.isFinite(value)) return 'Sin precio'
+  if (!Number.isFinite(value) || value <= 0) return null
   return Number.isInteger(value) ? `$${value}` : `$${value.toFixed(2)}`
 }
 
@@ -194,15 +195,23 @@ export async function loadAdminTourIndex(): Promise<{
   categories: { id: string; name: string; sortOrder: number }[]
 }> {
   const db = client()
-  const [toursResult, translationsResult, pricingResult, categoriesResult, categoryCopyResult] =
+  const [toursResult, translationsResult, pricingResult, categoriesResult, categoryCopyResult, imagesResult] =
     await Promise.all([
       db.from('tours').select('id, slug, category_id, status, featured, sort_order').order('sort_order'),
       db.from('tour_translations').select('tour_id, language, name'),
       db.from('tour_pricing').select('tour_id, amount, sort_order').order('sort_order'),
       db.from('categories').select('id, sort_order').order('sort_order'),
       db.from('category_translations').select('category_id, language, name'),
+      db.from('tour_images').select('tour_id, role, storage_path, sort_order').order('sort_order'),
     ])
-  if (toursResult.error || translationsResult.error || pricingResult.error || categoriesResult.error || categoryCopyResult.error) {
+  if (
+    toursResult.error ||
+    translationsResult.error ||
+    pricingResult.error ||
+    categoriesResult.error ||
+    categoryCopyResult.error ||
+    imagesResult.error
+  ) {
     throw new Error('No se pudo cargar el catálogo. Revisa la conexión e inténtalo de nuevo.')
   }
 
@@ -217,11 +226,20 @@ export async function loadAdminTourIndex(): Promise<{
     }
   })
 
+  const images = imagesResult.data ?? []
+  const coverPaths = (toursResult.data ?? []).flatMap((tour) => {
+    const photos = images.filter((image) => image.tour_id === tour.id && image.storage_path)
+    const cover = photos.find((image) => image.role === 'cover') ?? photos[0]
+    return cover?.storage_path ? [cover.storage_path] : []
+  })
+  const covers = await signedPreviews(coverPaths)
   const tours = (toursResult.data ?? []).map((tour) => {
     const copy = (translationsResult.data ?? []).filter((item) => item.tour_id === tour.id)
     const spanish = copy.find((item) => item.language === 'es')
     const english = copy.find((item) => item.language === 'en')
-    const price = (pricingResult.data ?? []).find((item) => item.tour_id === tour.id)
+    const price = (pricingResult.data ?? []).find((item) => item.tour_id === tour.id && Number(item.amount) > 0)
+    const photos = images.filter((image) => image.tour_id === tour.id && image.storage_path)
+    const cover = photos.find((image) => image.role === 'cover') ?? photos[0]
     return {
       id: tour.id,
       slug: tour.slug,
@@ -231,7 +249,8 @@ export async function loadAdminTourIndex(): Promise<{
       status: tour.status,
       featured: tour.featured,
       sortOrder: tour.sort_order,
-      priceLabel: price ? moneyLabel(price.amount) : 'Sin precio',
+      priceLabel: price ? moneyLabel(price.amount) : null,
+      coverUrl: cover?.storage_path ? covers.get(cover.storage_path) ?? null : null,
     }
   })
 
