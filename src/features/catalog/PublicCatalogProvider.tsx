@@ -23,10 +23,18 @@ export function PublicCatalogProvider({ children }: { children: ReactNode }) {
     setSnapshot({ status: 'error', categories: [], tours: [], settings: null })
   }, [])
 
-  const reload = useCallback(() => {
-    setSnapshot((current) => ({ ...current, status: 'loading' }))
-    loadPublicCatalog().then(apply).catch(fail)
-  }, [apply, fail])
+  const reload = useCallback((options?: { silent?: boolean }) => {
+    setSnapshot((current) =>
+      options?.silent && current.status === 'ready' ? current : { ...current, status: 'loading' },
+    )
+    loadPublicCatalog().then(apply).catch(() => {
+      setSnapshot((current) =>
+        options?.silent && current.status === 'ready'
+          ? current
+          : { status: 'error', categories: [], tours: [], settings: null },
+      )
+    })
+  }, [apply])
 
   useEffect(() => {
     let active = true

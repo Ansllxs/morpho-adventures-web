@@ -108,16 +108,17 @@ export function localizedPhoto(photo: Photo, language: AppLanguage): Photo {
 export function localizedPrices(tour: Tour, language: AppLanguage): PricingOption[] {
   return pricingOptionsFor(tour).map((option) => ({
     ...option,
-    label: priceLabel(option.id, option.label, language),
+    label: priceLabel(option, language),
   }))
 }
 
-function priceLabel(id: string, label: string, language: AppLanguage) {
-  if (language !== 'es') return label
-  if (id === 'single') return translate(language, 'tours.single')
-  if (id === 'double') return translate(language, 'tours.double')
-  if (id === 'standard') return translate(language, 'tours.perPerson')
-  return label
+function priceLabel(option: PricingOption, language: AppLanguage) {
+  if (language === 'es' && option.labelEs?.trim()) return option.labelEs.trim()
+  if (language !== 'es') return option.label
+  if (option.id === 'single') return translate(language, 'tours.single')
+  if (option.id === 'double') return translate(language, 'tours.double')
+  if (option.id === 'standard') return translate(language, 'tours.perPerson')
+  return option.label
 }
 
 export function tourSearchText(tour: Tour) {

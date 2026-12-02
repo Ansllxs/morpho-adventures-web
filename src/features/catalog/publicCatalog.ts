@@ -9,6 +9,7 @@ import type {
   TourPrice,
 } from '@/features/tours/catalog'
 import type { TourLocaleFields } from '@/features/tours/locale'
+import { parseWhatsAppTemplates, type WhatsAppTemplates } from '@/features/settings/whatsapp'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/lib/database.types'
 
@@ -28,6 +29,7 @@ export type PublicSettings = {
   location: string
   hours: string | null
   facebookUrl: string | null
+  whatsappTemplates: WhatsAppTemplates | null
 }
 
 export type PublicCatalog = {
@@ -115,9 +117,9 @@ export async function loadPublicCatalog(): Promise<PublicCatalog> {
   const db = client()
   const [categoriesResult, categoryCopyResult, toursResult, settingsResult] = await Promise.all([
     db.from('categories').select('id, slug, sort_order, image_storage_path, image_position').order('sort_order'),
-    db.from('category_translations').select('category_id, language, name, home_label, alt_text'),
+    db.from('category_translations').select('category_id, language, name, home_label, description, alt_text'),
     db.from('tours').select('id, slug, category_id, currency, status, featured, sort_order').eq('status', 'published').order('sort_order'),
-    db.from('site_settings').select('whatsapp_number, whatsapp_display, instagram_handle, instagram_url, email, location, hours, facebook_url').eq('id', 1).maybeSingle(),
+    db.from('site_settings').select('whatsapp_number, whatsapp_display, instagram_handle, instagram_url, email, location, hours, facebook_url, whatsapp_templates').eq('id', 1).maybeSingle(),
   ])
 
   if (categoriesResult.error) throw categoriesResult.error
@@ -165,6 +167,7 @@ export async function loadPublicCatalog(): Promise<PublicCatalog> {
       slug: category.slug,
       name: english?.name || spanish?.name || category.slug,
       homeLabel: english?.home_label || spanish?.home_label || english?.name || category.slug,
+      description: english?.description?.trim() || undefined,
       photo: src
         ? {
             src,
@@ -174,7 +177,13 @@ export async function loadPublicCatalog(): Promise<PublicCatalog> {
           }
         : undefined,
       translations: spanish
-        ? { es: { name: spanish.name, homeLabel: spanish.home_label } }
+        ? {
+            es: {
+              name: spanish.name,
+              homeLabel: spanish.home_label,
+              description: spanish.description?.trim() || undefined,
+            },
+          }
         : undefined,
     } satisfies Category
   })
@@ -184,7 +193,7 @@ export async function loadPublicCatalog(): Promise<PublicCatalog> {
     const english = copy.find((item) => item.language === 'en')
     const spanish = copy.find((item) => item.language === 'es')
     const base = english ?? spanish
-    if (!base) return []
+    if (!base || !tour.category_id) return []
 
     const tourItinerary = ((itinerary?.data ?? []) as ItineraryRow[]).filter((item) => item.tour_id === tour.id)
     const tourFaqs = ((faqs?.data ?? []) as FaqRow[]).filter((item) => item.tour_id === tour.id)
@@ -203,9 +212,13 @@ export async function loadPublicCatalog(): Promise<PublicCatalog> {
         const englishLabel = ((labels?.data ?? []) as PricingLabelRow[]).find(
           (label) => label.pricing_id === item.id && label.language === 'en',
         )
+        const spanishLabel = ((labels?.data ?? []) as PricingLabelRow[]).find(
+          (label) => label.pricing_id === item.id && label.language === 'es',
+        )
         return {
           id: item.code,
-          label: englishLabel?.label || item.code,
+          label: englishLabel?.label || spanishLabel?.label || item.code,
+          labelEs: spanishLabel?.label || undefined,
           amount: amount(item.amount),
         }
       })
@@ -277,6 +290,7 @@ export async function loadPublicCatalog(): Promise<PublicCatalog> {
       location: settings.location,
       hours: settings.hours,
       facebookUrl: settings.facebook_url,
+      whatsappTemplates: parseWhatsAppTemplates(settings.whatsapp_templates),
     },
   }
 }

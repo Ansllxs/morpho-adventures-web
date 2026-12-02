@@ -1,3 +1,11 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
 export type Database = {
   public: {
     Tables: {
@@ -46,7 +54,7 @@ export type Database = {
         Row: {
           id: string
           slug: string
-          category_id: string
+          category_id: string | null
           currency: 'USD'
           status: 'draft' | 'published'
           featured: boolean
@@ -56,14 +64,14 @@ export type Database = {
         }
         Insert: {
           slug: string
-          category_id: string
+          category_id?: string | null
           status?: 'draft' | 'published'
           featured?: boolean
           sort_order?: number
         }
         Update: {
           slug?: string
-          category_id?: string
+          category_id?: string | null
           status?: 'draft' | 'published'
           featured?: boolean
           sort_order?: number
@@ -189,6 +197,7 @@ export type Database = {
           location: string
           hours: string | null
           facebook_url: string | null
+          whatsapp_templates: Json | null
           updated_at: string
         }
         Insert: {
@@ -196,6 +205,7 @@ export type Database = {
           whatsapp_number: string
           whatsapp_display: string
           location: string
+          whatsapp_templates?: Json | null
         }
         Update: {
           whatsapp_number?: string
@@ -206,6 +216,7 @@ export type Database = {
           location?: string
           hours?: string | null
           facebook_url?: string | null
+          whatsapp_templates?: Json | null
         }
         Relationships: []
       }
@@ -215,6 +226,38 @@ export type Database = {
       is_admin: {
         Args: Record<string, never>
         Returns: boolean
+      }
+      admin_save_tour: {
+        Args: { payload: Json }
+        Returns: Json
+      }
+      admin_delete_tour: {
+        Args: { target: string }
+        Returns: Json
+      }
+      admin_set_tour_status: {
+        Args: { target: string; next_status: string }
+        Returns: Json
+      }
+      admin_set_tour_featured: {
+        Args: { target: string; next_featured: boolean }
+        Returns: Json
+      }
+      admin_reorder_tours: {
+        Args: { ordered_ids: string[] }
+        Returns: Json
+      }
+      admin_save_category: {
+        Args: { payload: Json }
+        Returns: Json
+      }
+      admin_delete_category: {
+        Args: { target: string }
+        Returns: Json
+      }
+      admin_reorder_categories: {
+        Args: { ordered_ids: string[] }
+        Returns: Json
       }
     }
     Enums: Record<string, never>

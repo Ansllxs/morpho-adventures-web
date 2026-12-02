@@ -21,7 +21,7 @@ import safariFloat from '@/assets/tours/safari-float.jpg'
 import raftingHero from '@/assets/tours/rafting-hero.jpg'
 import raftingClass from '@/assets/tours/rafting-class-iiiii.jpg'
 
-export type CategoryId = 'nature' | 'water' | 'adventure' | 'cultural' | 'full-day'
+export type CategoryId = string
 
 export type Photo = {
   src: string
@@ -36,6 +36,7 @@ export type TourPrice =
 export type PricingOption = {
   id: string
   label: string
+  labelEs?: string
   amount: number
 }
 
@@ -96,10 +97,12 @@ export type Category = {
   slug: string
   homeLabel: string
   photo?: Photo
+  description?: string
   translations?: {
     es?: {
       name?: string
       homeLabel?: string
+      description?: string
     }
   }
 }

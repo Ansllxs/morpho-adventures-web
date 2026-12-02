@@ -19,7 +19,7 @@ function scrollToSection(id: string) {
 
 export function TourDetails({ tour }: TourDetailsProps) {
   const { language, t } = useLanguage()
-  const { categories } = usePublicCatalog()
+  const { categories, settings } = usePublicCatalog()
   const content = tourSections(tour, language, categories)
   const view = content.tour
   const [optionId, setOptionId] = useState<string>()
@@ -28,6 +28,7 @@ export function TourDetails({ tour }: TourDetailsProps) {
     view,
     selected && content.prices.length > 1 ? selected.label : undefined,
     language,
+    settings?.whatsappTemplates,
   )
 
   return (

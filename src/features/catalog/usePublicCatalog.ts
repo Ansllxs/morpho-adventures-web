@@ -8,7 +8,7 @@ export type PublicCatalogState = {
   tours: Tour[]
   featuredTours: Tour[]
   settings: PublicSettings | null
-  reload: () => void
+  reload: (options?: { silent?: boolean }) => void
 }
 
 export const PublicCatalogContext = createContext<PublicCatalogState | null>(null)

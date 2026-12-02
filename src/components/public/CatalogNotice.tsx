@@ -17,7 +17,7 @@ export function CatalogNotice({ children }: { children: ReactNode }) {
         <button
           type="button"
           className="mt-4 border border-forest/20 px-4 py-2.5 text-sm text-forest"
-          onClick={reload}
+          onClick={() => reload()}
         >
           {t('catalog.retry')}
         </button>

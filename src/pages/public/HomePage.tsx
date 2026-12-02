@@ -16,7 +16,7 @@ import { useLanguage } from '@/i18n/useLanguage'
 
 export function HomePage() {
   const { language, t } = useLanguage()
-  const { categories } = usePublicCatalog()
+  const { categories, settings } = usePublicCatalog()
   useDocumentTitle(t('titles.home'))
 
 
@@ -151,7 +151,7 @@ export function HomePage() {
             {t('home.ctaText')}
           </p>
           <WhatsAppLink
-            message={generalBookingMessage(language)}
+            message={generalBookingMessage(language, settings?.whatsappTemplates)}
             className="mt-7 inline-flex w-fit items-center gap-3 bg-ivory px-5 py-3.5 text-base text-forest no-underline"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-none stroke-current">

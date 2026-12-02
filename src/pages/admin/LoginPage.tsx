@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { PasswordField } from '@/components/admin/PasswordField'
 import { Logo } from '@/components/public/Logo'
 import { adminRoutes } from '@/constants/routes'
@@ -11,6 +11,8 @@ export function AdminLoginPage() {
   useDocumentLanguage('es')
   useDocumentTitle('Iniciar sesión')
   const navigate = useNavigate()
+  const location = useLocation()
+  const expired = (location.state as { reason?: string } | null)?.reason === 'expired'
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState(false)
@@ -49,6 +51,7 @@ export function AdminLoginPage() {
           <Logo />
           <h1 className="mt-8 text-5xl">Iniciar sesión</h1>
           <p className="mt-3 text-sm">Accede al panel de Morpho Adventures.</p>
+          {expired ? <p className="mt-4 text-sm">La sesión expiró. Vuelve a ingresar.</p> : null}
           <PasswordField
             id="admin-password"
             label="Contraseña"

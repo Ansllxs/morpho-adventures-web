@@ -7,13 +7,20 @@ import {
   diningMessage,
   itineraryMessage,
 } from '@/features/settings/whatsapp'
+import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLanguage } from '@/i18n/useLanguage'
 import { localizedAlt } from '@/features/tours/localize'
 import type { MessageKey } from '@/i18n/messages'
+import type { WhatsAppTemplates } from '@/features/settings/whatsapp'
 import type { AppLanguage } from '@/types/language'
 
-const services: { title: MessageKey; text: MessageKey; message: (language: AppLanguage) => string; action: MessageKey }[] = [
+const services: {
+  title: MessageKey
+  text: MessageKey
+  message: (language: AppLanguage, templates?: WhatsAppTemplates | null) => string
+  action: MessageKey
+}[] = [
   {
     title: 'planning.stayTitle',
     text: 'planning.stayText',
@@ -36,6 +43,7 @@ const services: { title: MessageKey; text: MessageKey; message: (language: AppLa
 
 export function TravelPlanningPage() {
   const { language, t } = useLanguage()
+  const { settings } = usePublicCatalog()
   useDocumentTitle(t('titles.planning'))
 
   return (
@@ -67,7 +75,7 @@ export function TravelPlanningPage() {
             <h2 className="text-2xl">{t(service.title)}</h2>
             <p className="mt-3 flex-1 text-sm leading-relaxed">{t(service.text)}</p>
             <WhatsAppLink
-              message={service.message(language)}
+              message={service.message(language, settings?.whatsappTemplates)}
               className="mt-6 inline-flex w-fit bg-forest px-5 py-3 text-sm text-ivory no-underline"
             >
               {t(service.action)}

@@ -32,7 +32,7 @@ export function PublicFooter() {
         <div className="flex flex-col gap-5 md:items-end">
           <p className="text-sm text-forest">{settings?.location}</p>
           <WhatsAppLink
-            message={contactMessage(language)}
+            message={contactMessage(language, settings?.whatsappTemplates)}
             className="w-fit text-sm text-forest no-underline"
           >
             {settings?.whatsappDisplay}

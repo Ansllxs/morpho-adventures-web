@@ -1,16 +1,38 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { PasswordField } from '@/components/admin/PasswordField'
+import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import { PasswordChangedSessionsError, changeAdminPassword } from '@/features/auth/adminSession'
-import { contactSettings } from '@/features/settings/contact'
+import {
+  emptyContactDraft,
+  loadContactDraft,
+  saveContactDraft,
+  validateContactDraft,
+  type ContactDraft,
+} from '@/features/admin/settings'
+import { adminErrorText } from '@/features/admin/errors'
+import { useUnsavedChanges } from '@/features/admin/useUnsavedChanges'
+import { whatsappTemplateKeys, type WhatsAppTemplateKey } from '@/features/settings/whatsapp'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+
+const templateLabels: Record<WhatsAppTemplateKey, string> = {
+  general: 'Mensaje general',
+  tour: 'Mensaje para un tour',
+  option: 'Complemento cuando hay una opción de precio',
+  accommodation: 'Mensaje de hospedaje',
+  dining: 'Mensaje de restaurantes',
+  itinerary: 'Mensaje de planificación',
+  contact: 'Mensaje de contacto',
+}
 
 const minimumPasswordLength = 8
 
 export function AdminSettingsPage() {
   useDocumentTitle('Configuración')
-  const [generalMessage, setGeneralMessage] = useState<string>(contactSettings.generalMessage)
-  const [tourMessage, setTourMessage] = useState<string>(contactSettings.tourMessage)
-  const [location, setLocation] = useState<string>(contactSettings.location)
+  const { reload } = usePublicCatalog()
+  const [contact, setContact] = useState<ContactDraft>(emptyContactDraft)
+  const [baseline, setBaseline] = useState('')
+  const [contactReady, setContactReady] = useState(false)
+  const [contactErrors, setContactErrors] = useState<string[]>([])
   const [currentPassword, setCurrentPassword] = useState('')
   const [nextPassword, setNextPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -19,12 +41,64 @@ export function AdminSettingsPage() {
   const [passwordUpdated, setPasswordUpdated] = useState(false)
   const [pending, setPending] = useState(false)
   const pendingRef = useRef(false)
+  const contactPending = useRef(false)
+  const [savingContact, setSavingContact] = useState(false)
 
-  function onContactSubmit(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    let active = true
+    loadContactDraft()
+      .then((draft) => {
+        if (!active) return
+        setContact(draft)
+        setBaseline(JSON.stringify(draft))
+        setContactReady(true)
+      })
+      .catch((error: unknown) => {
+        if (!active) return
+        setContactErrors(adminErrorText(error))
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useUnsavedChanges(contactReady && !savingContact && JSON.stringify(contact) !== baseline)
+
+  function patchContact(partial: Partial<ContactDraft>) {
+    setContact((current) => ({ ...current, ...partial }))
+  }
+
+  function patchTemplate(key: WhatsAppTemplateKey, language: 'en' | 'es', value: string) {
+    setContact((current) => ({
+      ...current,
+      templates: {
+        ...current.templates,
+        [key]: { ...current.templates[key], [language]: value },
+      },
+    }))
+  }
+
+  async function onContactSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setContactMessage(
-      'Estos cambios se quedan en esta pantalla. Guardar la configuración requiere conectar Supabase. No se ha guardado nada.',
-    )
+    if (contactPending.current) return
+    const validation = validateContactDraft(contact)
+    setContactErrors(validation)
+    setContactMessage('')
+    if (validation.length > 0) return
+    contactPending.current = true
+    setSavingContact(true)
+    try {
+      await saveContactDraft(contact)
+      setBaseline(JSON.stringify(contact))
+      reload({ silent: true })
+      setContactMessage('La configuración se guardó.')
+    } catch (error) {
+      setContactErrors(adminErrorText(error))
+      setContactMessage('')
+    } finally {
+      contactPending.current = false
+      setSavingContact(false)
+    }
   }
 
   async function onPasswordSubmit(event: FormEvent<HTMLFormElement>) {
@@ -75,42 +149,52 @@ export function AdminSettingsPage() {
           Número con código de país
           <input
             id="whatsapp-number"
-            value=""
-            readOnly
-            placeholder={contactSettings.whatsappNumberLabel}
-            className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-          />
-        </label>
-        <label className="mt-5 block text-sm" htmlFor="general-message">
-          Mensaje general
-          <input
-            id="general-message"
-            value={generalMessage}
-            onChange={(event) => setGeneralMessage(event.target.value)}
-            className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-          />
-        </label>
-        <label className="mt-5 block text-sm" htmlFor="tour-message">
-          Mensaje para tours
-          <input
-            id="tour-message"
-            value={tourMessage}
-            onChange={(event) => setTourMessage(event.target.value)}
+            value={contact.whatsappNumber}
+            onChange={(event) => patchContact({ whatsappNumber: event.target.value })}
+            inputMode="tel"
+            autoComplete="tel"
             className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
           />
         </label>
         <p className="mt-4 text-sm leading-relaxed">
-          El número se usa en todos los botones de WhatsApp. {'{tour}'} se reemplaza por el nombre
-          de la experiencia.
+          El número se usa en todos los botones de WhatsApp. En el mensaje de un tour, {'{name}'} se
+          reemplaza por el nombre de la experiencia y {'{option}'} por la tarifa elegida.
         </p>
+        <h3 className="mt-8 text-2xl text-forest">Español (ES)</h3>
+        {whatsappTemplateKeys.map((key) => (
+          <label key={`es-${key}`} className="mt-5 block text-sm" htmlFor={`message-es-${key}`}>
+            {templateLabels[key]}
+            <textarea
+              id={`message-es-${key}`}
+              value={contact.templates[key].es}
+              rows={3}
+              onChange={(event) => patchTemplate(key, 'es', event.target.value)}
+              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+            />
+          </label>
+        ))}
+        <h3 className="mt-8 text-2xl text-forest">Inglés (EN)</h3>
+        {whatsappTemplateKeys.map((key) => (
+          <label key={`en-${key}`} className="mt-5 block text-sm" htmlFor={`message-en-${key}`}>
+            {templateLabels[key]}
+            <textarea
+              id={`message-en-${key}`}
+              value={contact.templates[key].en}
+              rows={3}
+              onChange={(event) => patchTemplate(key, 'en', event.target.value)}
+              className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
+            />
+          </label>
+        ))}
         <h3 className="mt-8 text-3xl">Datos públicos</h3>
         <label className="mt-5 block text-sm" htmlFor="public-email">
           Correo
           <input
             id="public-email"
-            value=""
-            readOnly
-            placeholder={contactSettings.emailLabel}
+            type="email"
+            value={contact.email}
+            onChange={(event) => patchContact({ email: event.target.value })}
+            autoComplete="email"
             className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
           />
         </label>
@@ -118,8 +202,8 @@ export function AdminSettingsPage() {
           Ubicación
           <input
             id="public-location"
-            value={location}
-            onChange={(event) => setLocation(event.target.value)}
+            value={contact.location}
+            onChange={(event) => patchContact({ location: event.target.value })}
             className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
           />
         </label>
@@ -127,9 +211,8 @@ export function AdminSettingsPage() {
           Horario
           <input
             id="public-hours"
-            value=""
-            readOnly
-            placeholder={contactSettings.hoursLabel}
+            value={contact.hours}
+            onChange={(event) => patchContact({ hours: event.target.value })}
             className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
           />
         </label>
@@ -137,9 +220,8 @@ export function AdminSettingsPage() {
           Instagram
           <input
             id="instagram"
-            value=""
-            readOnly
-            placeholder={contactSettings.instagramLabel}
+            value={contact.instagram}
+            onChange={(event) => patchContact({ instagram: event.target.value })}
             className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
           />
         </label>
@@ -147,19 +229,30 @@ export function AdminSettingsPage() {
           Facebook
           <input
             id="facebook"
-            value=""
-            readOnly
-            placeholder={contactSettings.facebookLabel}
+            value={contact.facebook}
+            onChange={(event) => patchContact({ facebook: event.target.value })}
+            inputMode="url"
             className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
           />
         </label>
+        {contactErrors.length > 0 ? (
+          <ul className="mt-4 border border-forest/15 px-4 py-3 text-sm" role="alert">
+            {contactErrors.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        ) : null}
         {contactMessage ? (
           <p className="mt-4 text-sm" role="status">
             {contactMessage}
           </p>
         ) : null}
-        <button type="submit" className="mt-6 bg-forest px-4 py-3 text-sm text-ivory">
-          Guardar configuración
+        <button
+          type="submit"
+          disabled={savingContact || !contactReady}
+          className="mt-6 bg-forest px-4 py-3 text-sm text-ivory disabled:opacity-60"
+        >
+          {savingContact ? 'Guardando…' : 'Guardar configuración'}
         </button>
       </form>
 

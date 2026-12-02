@@ -68,7 +68,7 @@ export function AdminLayout() {
           </div>
         </nav>
       </aside>
-      <div className="min-w-0 px-5 py-8 md:px-8 lg:px-10">
+      <div className="min-w-0 overflow-x-clip px-5 py-8 md:px-8 lg:px-10">
         <main id="main-content" tabIndex={-1}>
           <Outlet />
         </main>

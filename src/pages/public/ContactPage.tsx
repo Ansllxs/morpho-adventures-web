@@ -29,7 +29,7 @@ export function ContactPage() {
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">WhatsApp</h2>
           <WhatsAppLink
-            message={contactMessage(language)}
+            message={contactMessage(language, settings?.whatsappTemplates)}
             className="mt-2 inline-flex text-sm text-forest no-underline"
           >
             {settings?.whatsappDisplay}
@@ -50,6 +50,19 @@ export function ContactPage() {
             <p className="mt-2 text-sm">{settings?.instagramHandle}</p>
           )}
         </li>
+        {settings?.facebookUrl ? (
+          <li className="border border-forest/10 p-5">
+            <h2 className="text-2xl">Facebook</h2>
+            <a
+              href={settings.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex break-all text-sm text-forest no-underline"
+            >
+              {settings.facebookUrl.replace(/^https?:\/\/(www\.)?/, '')}
+            </a>
+          </li>
+        ) : null}
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">{t('contact.email')}</h2>
           <p className="mt-2 text-sm">{settings?.email || t('contact.emailPending')}</p>
@@ -62,7 +75,7 @@ export function ContactPage() {
         </li>
       </ul>
       <WhatsAppLink
-        message={contactMessage(language)}
+        message={contactMessage(language, settings?.whatsappTemplates)}
         className="mt-8 inline-flex bg-forest px-6 py-3.5 text-base text-ivory no-underline"
       >
         {t('cta.whatsapp')}
