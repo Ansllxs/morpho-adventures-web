@@ -125,5 +125,5 @@ export const spanishAlts: Record<string, string> = {
   'ATV ride through the jungle': 'Recorrido en ATV por la selva',
   'Arenal rising behind a tropical garden': 'Arenal detrás de un jardín tropical',
   'Visitors crossing a hanging bridge': 'Visitantes cruzando un puente colgante',
-  'Owner of Morpho Adventures': 'Propietaria de Morpho Adventures',
+  'Keilyn Vargas, founder of Morpho Adventures': 'Keilyn Vargas, fundadora de Morpho Adventures',
 }

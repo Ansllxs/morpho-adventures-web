@@ -5,7 +5,7 @@ import { WhatsAppLink } from '@/components/public/WhatsAppLink'
 import { publicRoutes } from '@/constants/routes'
 import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import type { Tour } from '@/features/tours/catalog'
-import { formatMoney } from '@/features/tours/money'
+import { PriceFigure, PublicPrice } from '@/components/public/PublicPrice'
 import { tourSections } from '@/features/tours/content'
 import { whatsappMessage } from '@/features/settings/whatsapp'
 import { useLanguage } from '@/i18n/useLanguage'
@@ -67,24 +67,22 @@ export function TourDetails({ tour }: TourDetailsProps) {
                 <ul className="mt-3 space-y-2">
                   {content.prices.map((option) => (
                     <li key={option.id}>
-                      <label className="flex items-baseline justify-between gap-4 text-base">
-                        <span className="inline-flex items-center gap-2">
-                          <input
-                            type="radio"
-                            name={`${tour.id}-price`}
-                            checked={optionId === option.id}
-                            onChange={() => setOptionId(option.id)}
-                          />
-                          {option.label}
-                        </span>
-                        <span>{formatMoney(option.amount)}</span>
+                      <label className="flex items-center gap-3">
+                        <input
+                          type="radio"
+                          name={`${tour.id}-price`}
+                          className="shrink-0"
+                          checked={optionId === option.id}
+                          onChange={() => setOptionId(option.id)}
+                        />
+                        <PriceFigure amount={option.amount} label={option.label} tone="ivory" />
                       </label>
                     </li>
                   ))}
                 </ul>
               </fieldset>
             ) : (
-              <p className="text-2xl">{formatMoney(content.prices[0]?.amount ?? 0)}</p>
+              <PublicPrice prices={content.prices.slice(0, 1)} tone="ivory" />
             )}
           </div>
           ) : null}

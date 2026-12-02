@@ -2,8 +2,8 @@ import { Link } from 'react-router'
 import { publicRoutes } from '@/constants/routes'
 import { usePublicCatalog } from '@/features/catalog/usePublicCatalog'
 import type { Tour } from '@/features/tours/catalog'
-import { formatMoney } from '@/features/tours/money'
 import { categoryLabel, localizedPhoto, localizedPrices, localizedTour } from '@/features/tours/localize'
+import { PublicPrice } from '@/components/public/PublicPrice'
 import { useLanguage } from '@/i18n/useLanguage'
 
 type TourCardProps = {
@@ -41,11 +41,7 @@ export function TourCard({ tour }: TourCardProps) {
       <div className="flex flex-1 flex-col p-4">
         <p className="text-[0.6875rem] tracking-[0.14em] text-olive uppercase">{category}</p>
         <h2 className="mt-2 line-clamp-2 min-h-[3.5rem] text-[1.75rem] leading-tight">{view.name}</h2>
-        {prices.length > 0 ? (
-          <p className="mt-2 text-sm leading-5 text-forest">
-            {prices.map((option) => `${option.label} ${formatMoney(option.amount)}`).join(' · ')}
-          </p>
-        ) : null}
+        <PublicPrice prices={prices} className="mt-2" />
         {view.summary.trim() ? (
           <p className="mt-2 line-clamp-2 min-h-11 text-sm leading-5 text-charcoal">{view.summary}</p>
         ) : null}

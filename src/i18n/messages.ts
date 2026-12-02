@@ -5,7 +5,8 @@ const en = {
     'Morpho Adventures — nature, wildlife, and tailored travel from La Fortuna, Costa Rica.',
   'meta.tours': 'Published tours and nature experiences from La Fortuna, Costa Rica.',
   'meta.planning': 'Ask Morpho Adventures for help organizing a trip around tours, lodging and meals.',
-  'meta.about': 'Morpho Adventures helps travelers explore nature and wildlife from La Fortuna, Costa Rica.',
+  'meta.about':
+    'Keilyn Vargas, founder of Morpho Adventures, shares Costa Rica from La Fortuna with genuine local recommendations.',
   'meta.contact': 'Contact Morpho Adventures by WhatsApp or Instagram from La Fortuna, Costa Rica.',
   'language.label': 'Language',
   'language.english': 'English',
@@ -122,14 +123,18 @@ const en = {
     'Share your dates, group and pace. We can help organize tours and the rest of a trip to Costa Rica around what you actually want to do.',
   'planning.tripAction': 'Plan your itinerary',
   'about.eyebrow': 'About us',
-  'about.title': 'Meet Morpho Adventures',
-  'about.intro':
-    'Tours and travel planning in La Fortuna, Costa Rica. Explore the area at a pace that suits your trip.',
-  'about.exploreTitle': 'Explore La Fortuna',
-  'about.exploreText':
-    'Find rainforest walks, river adventures, cultural visits and full-day experiences.',
-  'about.planTitle': 'Plan your trip',
-  'about.planText': 'Ask us to help organize tours, accommodation and dining.',
+  'about.title': 'Keilyn Vargas',
+  'about.role': 'Founder of Morpho Adventures',
+  'about.p1':
+    'My name is Keilyn Vargas, founder of Morpho Adventures, a project born in July 2026 from my passion for tourism and for sharing the best of Costa Rica with people from different parts of the world.',
+  'about.p2':
+    'My path began in hospitality, working at the front desk and as a concierge. For about a year and a half I had the chance to understand travelers’ needs up close, recommend activities, and discover how much I enjoyed helping them make the most of their visit.',
+  'about.p3':
+    'From that experience came the idea of creating Morpho Adventures: a project that aims to be much more than a place to book tours. I want it to be that local friend travelers can trust; someone who recommends not only which adventures to experience, but also where to stay, where to eat, which places to visit, and where to have fun.',
+  'about.p4':
+    'My purpose is to share Costa Rica from my perspective as a Costa Rican, recommending places and experiences I would choose for my own friends or family. I want every person to feel accompanied, safe, and confident that the recommendations are genuine.',
+  'about.close':
+    'Because knowing a destination goes far beyond visiting its main attractions: it also means discovering its people, its food, its culture, and the small places that make each trip special.',
   'contact.eyebrow': 'Contact',
   'contact.title': 'Let’s plan your adventure',
   'contact.intro':
@@ -158,7 +163,8 @@ const es: Record<keyof typeof en, string> = {
     'Morpho Adventures — naturaleza, vida silvestre y viajes a medida desde La Fortuna, Costa Rica.',
   'meta.tours': 'Tours y experiencias de naturaleza publicados desde La Fortuna, Costa Rica.',
   'meta.planning': 'Pide a Morpho Adventures ayuda para organizar un viaje con tours, hospedaje y comidas.',
-  'meta.about': 'Morpho Adventures acompaña a viajeros que exploran la naturaleza desde La Fortuna, Costa Rica.',
+  'meta.about':
+    'Keilyn Vargas, fundadora de Morpho Adventures, comparte Costa Rica desde La Fortuna con recomendaciones locales genuinas.',
   'meta.contact': 'Contacta a Morpho Adventures por WhatsApp o Instagram desde La Fortuna, Costa Rica.',
   'language.label': 'Idioma',
   'language.english': 'Inglés',
@@ -275,14 +281,18 @@ const es: Record<keyof typeof en, string> = {
     'Comparte tus fechas, el grupo y el ritmo. Podemos ayudarte a organizar tours y el resto de un viaje a Costa Rica según lo que realmente quieres hacer.',
   'planning.tripAction': 'Planificar el itinerario',
   'about.eyebrow': 'Nosotros',
-  'about.title': 'Conoce Morpho Adventures',
-  'about.intro':
-    'Tours y planificación de viajes en La Fortuna, Costa Rica. Explora la zona al ritmo de tu viaje.',
-  'about.exploreTitle': 'Explora La Fortuna',
-  'about.exploreText':
-    'Encuentra caminatas en el bosque, aventuras en el río, visitas culturales y experiencias de día completo.',
-  'about.planTitle': 'Planifica tu viaje',
-  'about.planText': 'Pídenos ayuda para organizar tours, hospedaje y comidas.',
+  'about.title': 'Keilyn Vargas',
+  'about.role': 'Fundadora de Morpho Adventures',
+  'about.p1':
+    'Mi nombre es Keilyn Vargas, fundadora de Morpho Adventures, un proyecto que nació en julio de 2026 a partir de mi pasión por el turismo y por compartir lo mejor de Costa Rica con personas de diferentes partes del mundo.',
+  'about.p2':
+    'Mi camino comenzó en la hotelería, trabajando en recepción y desempeñando funciones de concierge. Durante aproximadamente un año y medio tuve la oportunidad de conocer de cerca las necesidades de los viajeros, recomendar actividades y descubrir cuánto disfrutaba ayudarlos a aprovechar al máximo su visita.',
+  'about.p3':
+    'De esa experiencia nació la idea de crear Morpho Adventures: un proyecto que busca ser mucho más que un lugar donde reservar tours. Quiero que sea ese amigo local en quien los viajeros puedan confiar; alguien que les recomiende no solo qué aventuras vivir, sino también dónde hospedarse, dónde comer, qué lugares visitar y dónde divertirse.',
+  'about.p4':
+    'Mi propósito es compartir Costa Rica desde mi perspectiva como costarricense, recomendando lugares y experiencias a los que yo misma iría con mis amigos o familiares. Quiero que cada persona se sienta acompañada, segura y con la confianza de estar recibiendo recomendaciones genuinas.',
+  'about.close':
+    'Porque conocer un destino va mucho más allá de visitar sus principales atractivos: también significa descubrir su gente, su gastronomía, su cultura y esos pequeños lugares que hacen especial cada viaje.',
   'contact.eyebrow': 'Contacto',
   'contact.title': 'Planifiquemos tu aventura',
   'contact.intro':
