@@ -24,7 +24,7 @@ Al editar un tour, su dirección pública no cambia aunque cambies el nombre.
 ## Qué se puede completar
 
 - **Información general:** nombre, categoría, descripción, duración y ubicación.
-- **Precios:** un precio y, si hace falta, precios adicionales. Si escribes un monto y dejas la etiqueta vacía, se usa “Por persona”.
+- **Precios:** un precio y, si hace falta, precios adicionales. El tipo se elige en una lista y empieza en “Por persona”. El texto en inglés se escribe solo.
 - **Detalles del tour:** servicios incluidos, recomendaciones y qué llevar.
 - **Fotografías:** **Agregar fotografías**, elegir **Portada** y **Eliminar**.
 - **Información adicional:** el resto de los datos que ya existan. Si no los abres, no se borran.

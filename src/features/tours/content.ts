@@ -10,7 +10,26 @@ export type QuickFact = {
 
 function filled(value?: string) {
   const text = value?.trim()
-  return text ? text : undefined
+  if (!text || /^(?:no especificad[oa]|unspecified)$/i.test(text)) return undefined
+  return text
+}
+
+function ageText(value: string, language: AppLanguage) {
+  if (/^(?:[1-9]|[1-9]\d)$/.test(value)) {
+    const years = Number(value)
+    return language === 'es' ? `${years} ${years === 1 ? 'año' : 'años'}` : `${years} ${years === 1 ? 'year' : 'years'}`
+  }
+  return value
+}
+
+function participantText(value: string, language: AppLanguage) {
+  if (/^[1-9]\d*$/.test(value)) {
+    const count = Number(value)
+    return language === 'es'
+      ? `${count} ${count === 1 ? 'participante' : 'participantes'}`
+      : `${count} ${count === 1 ? 'participant' : 'participants'}`
+  }
+  return value
 }
 
 function filledList(values?: readonly string[]) {
@@ -42,9 +61,9 @@ export function quickFacts(tour: Tour, language: AppLanguage = 'en'): QuickFact[
     facts.push({ label: label('facts.departure'), value: tour.schedule!.trim() })
   }
   if (filled(tour.difficulty)) facts.push({ label: label('facts.difficulty'), value: tour.difficulty!.trim() })
-  if (filled(tour.minimumAge)) facts.push({ label: label('facts.age'), value: tour.minimumAge!.trim() })
+  if (filled(tour.minimumAge)) facts.push({ label: label('facts.age'), value: ageText(tour.minimumAge!.trim(), language) })
   if (filled(tour.minimumGroupSize)) {
-    facts.push({ label: label('facts.group'), value: tour.minimumGroupSize!.trim() })
+    facts.push({ label: label('facts.group'), value: participantText(tour.minimumGroupSize!.trim(), language) })
   }
   if (filled(tour.transportation)) {
     facts.push({ label: label('facts.transportation'), value: tour.transportation!.trim() })
@@ -72,10 +91,10 @@ export function tourSections(
   const requirements = [
     ...filledList(view.requirements),
     ...(filled(view.minimumAge)
-      ? [translate(language, 'facts.minimumAge', { value: view.minimumAge!.trim() })]
+      ? [translate(language, 'facts.minimumAge', { value: ageText(view.minimumAge!.trim(), language) })]
       : []),
     ...(filled(view.minimumGroupSize)
-      ? [translate(language, 'facts.minimumGroup', { value: view.minimumGroupSize!.trim() })]
+      ? [translate(language, 'facts.minimumGroup', { value: participantText(view.minimumGroupSize!.trim(), language) })]
       : []),
   ]
   const recommendations = filled(view.recommendations)

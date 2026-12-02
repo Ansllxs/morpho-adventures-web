@@ -1,3 +1,5 @@
+import { splitListText } from '@/features/admin/listText'
+
 type FieldListProps = {
   label: string
   values: string[]
@@ -11,6 +13,10 @@ export function FieldList({ label, values, onChange, addLabel, placeholder }: Fi
     onChange(values.map((item, itemIndex) => (itemIndex === index ? value : item)))
   }
 
+  function replaceWithItems(index: number, items: string[]) {
+    onChange([...values.slice(0, index), ...items, ...values.slice(index + 1)])
+  }
+
   return (
     <fieldset>
       <legend className="text-sm">{label}</legend>
@@ -21,8 +27,24 @@ export function FieldList({ label, values, onChange, addLabel, placeholder }: Fi
               value={value}
               placeholder={placeholder}
               onChange={(event) => update(index, event.target.value)}
+              onPaste={(event) => {
+                const items = splitListText(event.clipboardData.getData('text'))
+                const selected = event.currentTarget.selectionStart !== event.currentTarget.selectionEnd
+                if (!items || (value.trim() && !selected)) return
+                event.preventDefault()
+                replaceWithItems(index, items)
+              }}
               className="min-w-0 flex-1 border border-forest/15 bg-ivory px-3 py-3 text-sm"
             />
+            {splitListText(value) ? (
+              <button
+                type="button"
+                className="px-2 text-sm text-forest"
+                onClick={() => replaceWithItems(index, splitListText(value) ?? [value])}
+              >
+                Separar
+              </button>
+            ) : null}
             <button
               type="button"
               className="px-2 text-sm text-forest"
