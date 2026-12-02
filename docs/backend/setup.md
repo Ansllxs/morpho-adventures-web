@@ -75,7 +75,7 @@ La semilla copia solo información ya verificada:
 - Las fotografías que hoy muestra cada ficha, guardadas como ruta local.
 - WhatsApp `+506 8613 0148`, Instagram `@morphoadventures_` y ubicación `La Fortuna, Costa Rica`.
 
-La semilla inserta los tours como borrador. La migración posterior deja público cada tour que tiene categoría. El correo, el horario y Facebook quedan vacíos porque no hay un dato oficial.
+La semilla inserta los tours como borrador. La migración posterior deja público cada tour que tiene categoría. El correo público es `info@morphoadventures.com`. Facebook queda vacío porque no hay un dato oficial.
 
 Los archivos originales de `src/assets` no se modifican ni se eliminan.
 

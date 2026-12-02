@@ -67,7 +67,7 @@ Definirlas en el proyecto de Vercel, no en el repositorio:
 
 ## Contenido visible
 
-Un tour guardado aparece en el sitio. Si falta la fotografía, se muestra un espacio neutro. El precio y las secciones opcionales solo aparecen cuando tienen información. El correo, el horario y Facebook siguen vacíos hasta que la agencia los confirme.
+Un tour guardado aparece en el sitio. Si falta la fotografía, se muestra un espacio neutro. El precio y las secciones opcionales solo aparecen cuando tienen información. El correo público es info@morphoadventures.com. Facebook sigue vacío hasta que la agencia lo confirme.
 
 ## Pruebas después del despliegue
 

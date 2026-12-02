@@ -173,15 +173,6 @@ export function AdminSettingsPage() {
             className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
           />
         </label>
-        <label className="mt-5 block text-sm" htmlFor="public-hours">
-          Horario, opcional
-          <input
-            id="public-hours"
-            value={contact.hours}
-            onChange={(event) => patchContact({ hours: event.target.value })}
-            className="mt-2 w-full border border-forest/15 bg-ivory px-3 py-3"
-          />
-        </label>
         {contactErrors.length > 0 ? (
           <ul className="mt-4 border border-forest/15 px-4 py-3 text-sm" role="alert">
             {contactErrors.map((item) => (

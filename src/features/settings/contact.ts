@@ -9,8 +9,6 @@ export const contactSettings = {
   emailLabel: 'Correo oficial pendiente',
   publicEmailLabel: 'Business email pending',
   location: 'La Fortuna, Costa Rica',
-  hoursLabel: 'Horario oficial pendiente',
-  publicHoursLabel: 'Hours pending',
   publicWhatsappLabel: '+506 8613 0148',
   instagramHandle: '@morphoadventures_',
   instagramUrl: 'https://www.instagram.com/morphoadventures_/',

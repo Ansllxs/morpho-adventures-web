@@ -82,13 +82,17 @@ export function ContactPage() {
         ) : null}
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">{t('contact.email')}</h2>
-          <p className="mt-2 text-sm">{settings?.email || t('contact.emailPending')}</p>
+          {settings?.email ? (
+            <a href={`mailto:${settings.email}`} className="mt-2 inline-flex text-sm text-forest no-underline">
+              {settings.email}
+            </a>
+          ) : (
+            <p className="mt-2 text-sm">{t('contact.emailPending')}</p>
+          )}
         </li>
         <li className="border border-forest/10 p-5">
           <h2 className="text-2xl">{t('contact.location')}</h2>
-          <p className="mt-2 text-sm">
-            {settings?.location} · {settings?.hours || t('contact.hoursPending')}
-          </p>
+          <p className="mt-2 text-sm">{settings?.location}</p>
         </li>
       </ul>
       <WhatsAppLink

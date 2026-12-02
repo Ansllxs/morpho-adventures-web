@@ -49,7 +49,7 @@ No se puede eliminar una categoría que todavía tenga tours. El panel lo explic
 
 ## Contacto
 
-En **Configuración** se actualizan WhatsApp, Instagram, Facebook, correo, ubicación y horario. Facebook, correo y horario pueden quedar vacíos.
+En **Configuración** se actualizan WhatsApp, Instagram, Facebook, correo y ubicación. Facebook y correo pueden quedar vacíos.
 
 Todos los botones de WhatsApp usan el mismo mensaje del idioma activo. No hay mensajes distintos por tour.
 
